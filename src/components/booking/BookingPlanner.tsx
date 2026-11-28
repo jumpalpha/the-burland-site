@@ -260,10 +260,6 @@ export function BookingPlanner() {
                 </div>
               </div>
               <label className="tick"><input type="checkbox" checked={d.tour} onChange={(e) => set("tour", e.target.checked)} />I&apos;d like to tour The Burland before booking.</label>
-              <div className="row" style={{ justifyContent: "space-between" }}>
-                <button type="button" className="btn btn-line btn-sm" onClick={() => go(0)}>Back</button>
-                <button type="button" className="btn btn-dark" disabled={!detailsOk} onClick={() => go(2)}>Next: your info</button>
-              </div>
             </div>
           )}
 
@@ -323,6 +319,13 @@ export function BookingPlanner() {
             <button type="button" className="btn btn-brass" style={{ width: "100%", marginTop: 16 }} onClick={() => go(1)}>Continue</button>
           )}
         </EstimateCard>
+
+        {step === 1 && (
+          <div className="row no-print" style={{ gridColumn: "1 / -1", justifyContent: "space-between" }}>
+            <button type="button" className="btn btn-line btn-sm" onClick={() => go(0)}>Back</button>
+            <button type="button" className="btn btn-dark" disabled={!detailsOk} onClick={() => go(2)}>Next: your info</button>
+          </div>
+        )}
       </div>
     </div>
   );
