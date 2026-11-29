@@ -410,3 +410,10 @@ td.amt { font-weight: 600; white-space: nowrap; }
   .chat-btn span { display: none; }
   .chat-panel { height: min(520px, calc(100dvh - 190px)); }
 }
+
+/* Booking page on phones: the planner has its own Back/Next buttons at the bottom, and the
+   floating "Call / Text · Check dates" bar and chat bubble covered them. Call/text is in the page intro. */
+@media (max-width: 720px) {
+  body:has(.planner) .sticky-cta, body:has(.planner) .chat { display: none; }
+  body:has(.planner) { padding-bottom: 0; }
+}
