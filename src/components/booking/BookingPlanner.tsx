@@ -314,22 +314,22 @@ export function BookingPlanner() {
             <button type="button" className="btn btn-brass" style={{ width: "100%", marginTop: 16 }} onClick={() => go(1)}>Continue</button>
           )}
         </EstimateCard>
-
-        {step === 1 && (
-          <div className="row no-print" style={{ gridColumn: "1 / -1", justifyContent: "space-between" }}>
-            <button type="button" className="btn btn-line btn-sm" onClick={() => go(0)}>Back</button>
-            <button type="button" className="btn btn-dark" disabled={!detailsOk} onClick={() => go(2)}>Next: your info</button>
-          </div>
-        )}
-
-        {step === 2 && status.msg && <p className={"notice " + (status.kind === "err" ? "err" : "")} role="status" style={{ gridColumn: "1 / -1", margin: 0 }}>{status.msg}</p>}
-        {step === 2 && (
-          <div className="row no-print" style={{ gridColumn: "1 / -1", justifyContent: "space-between" }}>
-            <button type="button" className="btn btn-line btn-sm" onClick={() => go(1)}>Back</button>
-            <button type="submit" form="booking-info" className="btn btn-brass" disabled={status.kind === "sending"}>Send my request</button>
-          </div>
-        )}
       </div>
+
+      {step === 1 && (
+        <div className="row no-print" style={{ justifyContent: "space-between", marginTop: 24 }}>
+          <button type="button" className="btn btn-line btn-sm" onClick={() => go(0)}>Back</button>
+          <button type="button" className="btn btn-dark" disabled={!detailsOk} onClick={() => go(2)}>Next: your info</button>
+        </div>
+      )}
+
+      {step === 2 && status.msg && <p className={"notice " + (status.kind === "err" ? "err" : "")} role="status" style={{ marginTop: 24, marginBottom: 0 }}>{status.msg}</p>}
+      {step === 2 && (
+        <div className="row no-print" style={{ justifyContent: "space-between", marginTop: 24 }}>
+          <button type="button" className="btn btn-line btn-sm" onClick={() => go(1)}>Back</button>
+          <button type="submit" form="booking-info" className="btn btn-brass" disabled={status.kind === "sending"}>Send my request</button>
+        </div>
+      )}
     </div>
   );
 }
