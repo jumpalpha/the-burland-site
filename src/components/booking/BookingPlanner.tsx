@@ -264,7 +264,7 @@ export function BookingPlanner() {
           )}
 
           {step === 2 && (
-            <form className="form" onSubmit={(e) => { e.preventDefault(); send(); }} noValidate>
+            <form id="booking-info" className="form" onSubmit={(e) => { e.preventDefault(); send(); }} noValidate>
               <h2 style={{ fontSize: "1.8rem" }}>Where should we send your confirmation?</h2>
               <input className="gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" name="_gotcha" />
               <div className="two">
@@ -285,11 +285,6 @@ export function BookingPlanner() {
               <label className="field"><span>Anything else we should know?</span><textarea value={c.message} onChange={(e) => setc("message", e.target.value)} placeholder="Family names, special occasions, questions..." /></label>
               <label className="tick"><input type="checkbox" checked={c.newsletter} onChange={(e) => setc("newsletter", e.target.checked)} />Send me occasional Burland news and open dates (optional).</label>
               <label className="tick"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />I understand this is a request. My date is reserved only after I sign the rental agreement and pay the amount due at signing.</label>
-              {status.msg && <p className={"notice " + (status.kind === "err" ? "err" : "")} role="status">{status.msg}</p>}
-              <div className="row" style={{ justifyContent: "space-between" }}>
-                <button type="button" className="btn btn-line btn-sm" onClick={() => go(1)}>Back</button>
-                <button type="submit" className="btn btn-brass" disabled={status.kind === "sending"}>Send my request</button>
-              </div>
             </form>
           )}
 
@@ -324,6 +319,14 @@ export function BookingPlanner() {
           <div className="row no-print" style={{ gridColumn: "1 / -1", justifyContent: "space-between" }}>
             <button type="button" className="btn btn-line btn-sm" onClick={() => go(0)}>Back</button>
             <button type="button" className="btn btn-dark" disabled={!detailsOk} onClick={() => go(2)}>Next: your info</button>
+          </div>
+        )}
+
+        {step === 2 && status.msg && <p className={"notice " + (status.kind === "err" ? "err" : "")} role="status" style={{ gridColumn: "1 / -1", margin: 0 }}>{status.msg}</p>}
+        {step === 2 && (
+          <div className="row no-print" style={{ gridColumn: "1 / -1", justifyContent: "space-between" }}>
+            <button type="button" className="btn btn-line btn-sm" onClick={() => go(1)}>Back</button>
+            <button type="submit" form="booking-info" className="btn btn-brass" disabled={status.kind === "sending"}>Send my request</button>
           </div>
         )}
       </div>
