@@ -50,8 +50,44 @@ export function areaSqFt(points: Pt[]): number {
   return Math.round(Math.abs(a) / 2 / 5) * 5;
 }
 
-/** Point to place a label: the polygon's area centroid (falls back to the vertex average). */
+export function inside([x, y]: Pt, pts: Pt[]): boolean {
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+
+function edgeDist([x, y]: Pt, pts: Pt[]): number {
+  let d = Infinity;
+  for (let i = 0; i < pts.length; i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length];
+    const dx = x2 - x1, dy = y2 - y1, len = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / len));
+    d = Math.min(d, Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy)));
+  }
+  return d;
+}
+
+/** Point to place a label: the centroid, unless the shape is L-shaped enough that the
+ *  centroid lands near or outside an edge; then the roomiest spot inside the shape. */
 export function labelPoint(points: Pt[]): Pt {
+  const c = centroid(points);
+  const b = bounds(points);
+  let best: Pt = c, bestD = -1;
+  const n = 24;
+  for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) {
+    const p: Pt = [b.x0 + ((b.x1 - b.x0) * i) / n, b.y0 + ((b.y1 - b.y0) * j) / n];
+    if (!inside(p, points)) continue;
+    const d = edgeDist(p, points);
+    if (d > bestD) { bestD = d; best = p; }
+  }
+  if (inside(c, points) && edgeDist(c, points) >= bestD * 0.6) return c;
+  return best;
+}
+
+function centroid(points: Pt[]): Pt {
   let a = 0, cx = 0, cy = 0;
   for (let i = 0; i < points.length; i++) {
     const [x1, y1] = points[i];

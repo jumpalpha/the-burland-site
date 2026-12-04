@@ -9,6 +9,8 @@ import {
 } from "@/lib/floorplan";
 
 const DRAFT_KEY = "burland-floorplan-draft";
+// Fingerprint of the published plan, so a draft made against an older version isn't loaded over a newer one.
+const BASE = (() => { const t = JSON.stringify(FLOOR_PLAN); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h); })();
 const ROOM_PHOTOS = PHOTOS.filter((p) => p.group !== "Area" && p.group !== "Restoration");
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 
@@ -25,19 +27,30 @@ export function FloorEditor() {
   const [outlineMode, setOutlineMode] = useState(false);
   const [preview, setPreview] = useState(false);
   const [msg, setMsg] = useState("");
+  const [oldDraft, setOldDraft] = useState<FloorPlan | null>(null);
   const history = useRef<FloorPlan[]>([]);
   const drag = useRef<Drag | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
 
   // Load a saved draft once, then keep saving while editing.
   useEffect(() => {
-    try { const d = localStorage.getItem(DRAFT_KEY); if (d) { const p = JSON.parse(d); if (!validatePlan(p).length) setPlan(p); } } catch {}
+    try {
+      const d = localStorage.getItem(DRAFT_KEY);
+      if (d) {
+        const saved = JSON.parse(d);
+        const p = saved?.plan ?? saved;
+        if (!validatePlan(p).length && JSON.stringify(p) !== JSON.stringify(FLOOR_PLAN)) {
+          if (saved?.base === BASE) setPlan(p); else setOldDraft(p);
+        }
+      }
+    } catch {}
     setLoaded(true);
   }, []);
   useEffect(() => {
     if (!loaded) return;
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(plan)); } catch {}
-  }, [plan, loaded]);
+    if (oldDraft && JSON.stringify(plan) === JSON.stringify(FLOOR_PLAN)) return; // keep the old draft until they choose
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ base: BASE, plan })); } catch {}
+  }, [plan, loaded, oldDraft]);
 
   const level = plan.levels.find((l) => l.id === levelId) ?? plan.levels[0];
   const room = level.rooms.find((r) => r.id === sel) ?? null;
@@ -138,6 +151,15 @@ export function FloorEditor() {
 
   return (
     <div className="fp-editor">
+      {oldDraft && (
+        <div className="panel" style={{ marginBottom: 16, borderColor: "var(--warn)" }}>
+          <p style={{ margin: "0 0 10px" }}><strong>The website&apos;s floor plan was updated since your last draft.</strong> You&apos;re looking at the new version. Your older draft is still saved in this browser.</p>
+          <div className="row">
+            <button className="btn btn-line btn-sm" onClick={() => { history.current.push(plan); setPlan(oldDraft); setOldDraft(null); }}>Switch to my older draft</button>
+            <button className="btn btn-dark btn-sm" onClick={() => { try { localStorage.removeItem(DRAFT_KEY); } catch {} setOldDraft(null); }}>Keep the new version</button>
+          </div>
+        </div>
+      )}
       <div className="fp-toolbar panel">
         <div className="row">
           <button className="btn btn-dark btn-sm" onClick={addRoom}>+ Add room</button>

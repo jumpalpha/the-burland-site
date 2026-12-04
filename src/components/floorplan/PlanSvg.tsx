@@ -44,7 +44,10 @@ export function PlanSvg({
       {level.rooms.map((r) => {
         const [lx, ly] = labelPoint(r.points);
         const rb = bounds(r.points);
-        const small = rb.x1 - rb.x0 < 12 || rb.y1 - rb.y0 < 9;
+        // Shrink long names to fit narrow rooms; hide the label if it would be unreadable.
+        const w = rb.x1 - rb.x0, h = rb.y1 - rb.y0;
+        const fit = Math.min(1, (w - 1.2) / (r.name.length * 0.95));
+        const small = fit < 0.6 || h < 5;
         const isSel = selected === r.id;
         return (
           <g
@@ -60,8 +63,8 @@ export function PlanSvg({
             <path d={toPath(r.points)} fill={FILL[r.kind]} />
             {!small && r.kind !== "stairs" && (
               <>
-                <text x={lx} y={ly - 0.4} textAnchor="middle" className="fp-label">{r.name}</text>
-                {r.kind === "room" && <text x={lx} y={ly + 2.4} textAnchor="middle" className="fp-sub">~{areaSqFt(r.points).toLocaleString()} sq ft</text>}
+                <text x={lx} y={ly - 0.4} textAnchor="middle" className="fp-label" style={{ fontSize: `${1.7 * fit}px` }}>{r.name}</text>
+                {r.kind === "room" && h >= 7 && <text x={lx} y={ly + 2.4 * Math.max(fit, 0.8)} textAnchor="middle" className="fp-sub" style={{ fontSize: `${1.25 * Math.max(fit, 0.8)}px` }}>~{areaSqFt(r.points).toLocaleString()} sq ft</text>}
               </>
             )}
             {r.kind === "stairs" && <StairMark points={r.points} />}
