@@ -18,7 +18,7 @@ export interface Room {
   public: boolean;
 }
 
-export type ItemType = "queen" | "single" | "trundle" | "bunk" | "sofabed" | "lounge-chair" | "table-6" | "table-8" | "table-round" | "table-area" | "entrance" | "entrance-accessible";
+export type ItemType = "queen" | "single" | "trundle" | "bunk" | "sofabed" | "lounge-chair" | "table-6" | "table-8" | "table-round" | "table-area" | "kitchen" | "entrance" | "entrance-accessible";
 
 /** Furniture placed on a level. x, y is the center in feet; w and h are only used for table areas. */
 export interface Item {
@@ -65,15 +65,20 @@ export const ITEM_SPECS: Record<ItemType, { label: string; w: number; h: number;
   "table-8": { label: "8 ft table", w: 8, h: 2.5, sleeps: 0, seats: 8 },
   "table-round": { label: "60 in round table", w: 5, h: 5, sleeps: 0, seats: 8 },
   "table-area": { label: "Table area", w: 20, h: 12, sleeps: 0, seats: 0 },
+  kitchen: { label: "Kitchen counter", w: 8, h: 2, sleeps: 0, seats: 0 },
   entrance: { label: "Entrance", w: 4, h: 2, sleeps: 0, seats: 0 },
   "entrance-accessible": { label: "Accessible entrance", w: 4, h: 2, sleeps: 0, seats: 0 },
 };
 export const ITEM_TYPES = Object.keys(ITEM_SPECS) as ItemType[];
 
+/** Furniture whose size the owner can change (table areas, kitchen counters). */
+export const RESIZABLE: ItemType[] = ["table-area", "kitchen"];
+
 export function itemSize(it: Item): { w: number; h: number } {
   const spec = ITEM_SPECS[it.type];
-  const w = it.type === "table-area" ? it.w ?? spec.w : spec.w;
-  const h = it.type === "table-area" ? it.h ?? spec.h : spec.h;
+  const sized = RESIZABLE.includes(it.type);
+  const w = sized ? it.w ?? spec.w : spec.w;
+  const h = sized ? it.h ?? spec.h : spec.h;
   return it.rot % 180 === 0 ? { w, h } : { w: h, h: w };
 }
 

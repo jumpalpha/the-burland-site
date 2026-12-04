@@ -4,7 +4,7 @@ import { PlanSvg } from "./PlanSvg";
 import { FloorMap } from "./FloorMap";
 import { PHOTOS } from "@/lib/content";
 import {
-  FLOOR_PLAN, ITEM_SPECS, ITEM_TYPES, KINDS, KIND_LABEL, areaSqFt, bedSummary, bounds, itemSize, labelPoint, publicPlan, roomTotals, slug, snap, snapAxis, snapItem, snapShift, validatePlan, wallLines,
+  FLOOR_PLAN, ITEM_SPECS, ITEM_TYPES, RESIZABLE, KINDS, KIND_LABEL, areaSqFt, bedSummary, bounds, itemSize, labelPoint, publicPlan, roomTotals, slug, snap, snapAxis, snapItem, snapShift, validatePlan, wallLines,
   type FloorPlan, type Item, type ItemType, type Pt, type Room, type RoomKind,
 } from "@/lib/floorplan";
 
@@ -153,7 +153,8 @@ export function FloorEditor() {
     return `${type}-${n}`;
   };
   const addItem = (type: ItemType) => {
-    const [cx, cy] = room ? labelPoint(room.points) : (() => { const b = bounds(level.outline); return [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2] as Pt; })();
+    // Drop it in the selected room, or next to the selected piece, or mid-building.
+    const [cx, cy] = room ? labelPoint(room.points) : item ? [item.x + 3, item.y + 3] as Pt : (() => { const b = bounds(level.outline); return [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2] as Pt; })();
     const id = newItemId(type, plan);
     commit((p) => { const l = p.levels.find((l) => l.id === level.id)!; (l.items ??= []).push({ id, type, x: snap(cx), y: snap(cy), rot: 0 }); });
     setSelItem(id); setSel(null); setVtx(null); setOutlineMode(false);
@@ -320,14 +321,15 @@ export function FloorEditor() {
                 <button className="btn btn-line btn-sm" onClick={duplicateItem}>Duplicate</button>
                 <button className="btn btn-line btn-sm" style={{ borderColor: "var(--rose)", color: "var(--rose)" }} onClick={deleteItem}>Remove</button>
               </div>
-              {item.type === "table-area" && (
+              {RESIZABLE.includes(item.type) && (
                 <>
-                  <label className="field"><span>Label</span><input value={item.label ?? ""} placeholder="Table area" onChange={(e) => editItem((i) => { i.label = e.target.value; })} /></label>
+                  <label className="field"><span>Label</span><input value={item.label ?? ""} placeholder={item.type === "kitchen" ? "Kitchen" : "Table area"} onChange={(e) => editItem((i) => { i.label = e.target.value; })} /></label>
                   <div className="row" style={{ gap: 8 }}>
-                    <label className="field" style={{ width: 90 }}><span>Width (ft)</span><input type="number" step={0.5} min={2} value={item.w ?? ITEM_SPECS["table-area"].w} onChange={(e) => editItem((i) => { i.w = Math.max(2, Number(e.target.value)); })} /></label>
-                    <label className="field" style={{ width: 90 }}><span>Depth (ft)</span><input type="number" step={0.5} min={2} value={item.h ?? ITEM_SPECS["table-area"].h} onChange={(e) => editItem((i) => { i.h = Math.max(2, Number(e.target.value)); })} /></label>
-                    <label className="field" style={{ width: 90 }}><span>Seats</span><input type="number" min={0} value={item.seats ?? ""} onChange={(e) => editItem((i) => { i.seats = e.target.value ? Math.max(0, Number(e.target.value)) : undefined; })} /></label>
+                    <label className="field" style={{ width: 90 }}><span>Length (ft)</span><input type="number" step={0.5} min={1} value={item.w ?? ITEM_SPECS[item.type].w} onChange={(e) => editItem((i) => { i.w = Math.max(1, Number(e.target.value)); })} /></label>
+                    <label className="field" style={{ width: 90 }}><span>Depth (ft)</span><input type="number" step={0.5} min={1} value={item.h ?? ITEM_SPECS[item.type].h} onChange={(e) => editItem((i) => { i.h = Math.max(1, Number(e.target.value)); })} /></label>
+                    {item.type === "table-area" && <label className="field" style={{ width: 90 }}><span>Seats</span><input type="number" min={0} value={item.seats ?? ""} onChange={(e) => editItem((i) => { i.seats = e.target.value ? Math.max(0, Number(e.target.value)) : undefined; })} /></label>}
                   </div>
+                  {item.type === "kitchen" && <p className="small" style={{ margin: 0, color: "var(--ink-2)" }}>Standard counter is 8 ft × 2 ft. Add more pieces for an L-shape or an island.</p>}
                 </>
               )}
             </div>

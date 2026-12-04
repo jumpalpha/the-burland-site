@@ -1,6 +1,6 @@
 "use client";
 import type { ReactNode, PointerEvent as RPointerEvent, Ref } from "react";
-import { ITEM_SPECS, areaSqFt, bounds, itemSize, labelPoint, suiteWalls, toPath, type Item, type Level, type Room } from "@/lib/floorplan";
+import { ITEM_SPECS, RESIZABLE, areaSqFt, bounds, itemSize, labelPoint, suiteWalls, toPath, type Item, type Level, type Room } from "@/lib/floorplan";
 
 const FILL: Record<Room["kind"], string> = { room: "#f4ecdd", bath: "#e4ecea", service: "#ece7dc", stairs: "#e2d9c8", open: "url(#fp-hatch)" };
 
@@ -110,7 +110,7 @@ function StairMark({ points }: { points: [number, number][] }) {
 /** Furniture symbol, drawn upright around (0,0) and then rotated into place. */
 function ItemMark({ item, selected, onPointerDown }: { item: Item; selected: boolean; onPointerDown?: (e: RPointerEvent<SVGGElement>) => void }) {
   const spec = ITEM_SPECS[item.type];
-  const base = item.type === "table-area" ? { w: item.w ?? spec.w, h: item.h ?? spec.h } : { w: spec.w, h: spec.h };
+  const base = RESIZABLE.includes(item.type) ? { w: item.w ?? spec.w, h: item.h ?? spec.h } : { w: spec.w, h: spec.h };
   const { w, h } = base;
   const x = -w / 2, y = -h / 2;
   let body;
@@ -204,6 +204,18 @@ function ItemMark({ item, selected, onPointerDown }: { item: Item; selected: boo
         </>
       );
       break;
+    case "kitchen": {
+      // Counter with a sink near one end; label reads upright whatever way it's turned.
+      const sink = Math.min(2, w * 0.3), sd = Math.min(h - 0.5, 1.4);
+      body = (
+        <>
+          <rect x={x} y={y} width={w} height={h} rx={0.15} className="fp-counter" />
+          {w >= 3 && <rect x={x + 0.6} y={-sd / 2} width={sink} height={sd} rx={0.3} className="fp-sink" />}
+          {(w >= 6 || h >= 6) && <text x={0} y={0.45} textAnchor="middle" className="fp-area-label" transform={`rotate(${-item.rot})`}>{item.label || "Kitchen"}</text>}
+        </>
+      );
+      break;
+    }
     case "table-area":
       body = (
         <>

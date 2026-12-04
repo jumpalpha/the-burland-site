@@ -84,3 +84,11 @@ describe("snapping", () => {
     expect(snapShift(3.3, [0, 10], [25.5])).toBe(3.5);
   });
 });
+
+describe("kitchen counter", () => {
+  it("is 8 x 2 ft by default, resizable, and turns with the piece", async () => {
+    const { itemSize } = await import("../src/lib/floorplan");
+    expect(itemSize({ id: "k", type: "kitchen", x: 0, y: 0, rot: 0 })).toEqual({ w: 8, h: 2 });
+    expect(itemSize({ id: "k", type: "kitchen", x: 0, y: 0, rot: 90, w: 12, h: 2.5 })).toEqual({ w: 2.5, h: 12 });
+  });
+});
