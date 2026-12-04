@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "updated": "2026-12-03",
+  "source": "Traced from AD-20 sheets (2020) and Joshua W. Carrell code plans G101-G102 (11/22/2023). Feet. Front (N. Bridge St.) at top.",
+  "width": 51,
+  "depth": 120,
+  "levels": [
+    {
+      "id": "basement",
+      "name": "Lower level",
+      "public": false,
+      "outline": [[0, 0], [51, 0], [51, 120], [25.5, 120], [25.5, 80], [0, 80]],
+      "rooms": [
+        { "id": "lower-west", "name": "Lower storage (west)", "kind": "service", "points": [[0, 0], [25.5, 0], [25.5, 80], [0, 80]], "photos": [], "notes": "Storage on the 2023 code plans.", "confirmed": false, "public": false },
+        { "id": "lower-east", "name": "Lower storage (east)", "kind": "service", "points": [[25.5, 0], [51, 0], [51, 54], [25.5, 54]], "photos": [], "notes": "Storage on the 2023 code plans.", "confirmed": false, "public": false },
+        { "id": "mechanical", "name": "Mechanical", "kind": "service", "points": [[25.5, 54], [51, 54], [51, 80], [25.5, 80]], "photos": [], "notes": "Mechanical rooms.", "confirmed": false, "public": false },
+        { "id": "lower-rear", "name": "Rear storage", "kind": "service", "points": [[25.5, 80], [51, 80], [51, 120], [25.5, 120]], "photos": [], "notes": "", "confirmed": false, "public": false },
+        { "id": "lower-stairs", "name": "Stairs", "kind": "stairs", "points": [[22, 20], [25.5, 20], [25.5, 31], [22, 31]], "photos": [], "notes": "", "confirmed": false, "public": false }
+      ]
+    },
+    {
+      "id": "main",
+      "name": "Main level",
+      "public": true,
+      "outline": [[0, 0], [51, 0], [51, 120], [25.5, 120], [25.5, 80], [0, 80]],
+      "rooms": [
+        { "id": "ballroom", "name": "Ballroom", "kind": "room", "points": [[25.5, 0], [51, 0], [51, 73], [25.5, 73]], "photos": ["img-ballroom-wide", "img-ballroom-chandeliers", "img-wood-stack-wall"], "capacity": "", "notes": "Two stories tall, with the balcony lounge overlooking it.", "confirmed": false, "public": true },
+        { "id": "kitchen-dining", "name": "Kitchen & dining", "kind": "room", "points": [[0, 0], [25.5, 0], [25.5, 50], [0, 50]], "photos": ["img-kitchen-island", "img-dining-area", "img-coffee-bar"], "capacity": "", "notes": "", "confirmed": false, "public": true },
+        { "id": "main-hall", "name": "Hall", "kind": "service", "points": [[0, 50], [25.5, 50], [25.5, 58], [0, 58]], "photos": [], "notes": "", "confirmed": false, "public": true },
+        { "id": "suite-main-a", "name": "Main-floor suite", "kind": "room", "points": [[0, 58], [25.5, 58], [25.5, 80], [0, 80]], "photos": ["img-suite-living-room"], "sleeps": "", "notes": "", "confirmed": false, "public": true },
+        { "id": "main-stairs", "name": "Stairs", "kind": "stairs", "points": [[25.5, 73], [33, 73], [33, 80], [25.5, 80]], "photos": [], "notes": "", "confirmed": false, "public": true },
+        { "id": "main-back-hall", "name": "Back hall", "kind": "service", "points": [[33, 73], [51, 73], [51, 80], [33, 80]], "photos": [], "notes": "", "confirmed": false, "public": true },
+        { "id": "suite-rear", "name": "Rear suite", "kind": "room", "points": [[25.5, 80], [51, 80], [51, 120], [25.5, 120]], "photos": ["img-suite-bedroom", "img-suite-kitchenette", "img-suite-bath"], "sleeps": "", "notes": "", "confirmed": false, "public": true }
+      ]
+    },
+    {
+      "id": "mezzanine",
+      "name": "Balcony",
+      "public": true,
+      "outline": [[25.5, 0], [51, 0], [51, 73], [25.5, 73]],
+      "rooms": [
+        { "id": "ballroom-open", "name": "Open to ballroom below", "kind": "open", "points": [[25.5, 0], [51, 0], [51, 57.5], [25.5, 57.5]], "photos": [], "notes": "", "confirmed": false, "public": true },
+        { "id": "balcony-lounge", "name": "Balcony lounge", "kind": "room", "points": [[25.5, 57.5], [51, 57.5], [51, 73], [25.5, 73]], "photos": ["img-lounge-upper"], "capacity": "", "notes": "Overlooks the ballroom.", "confirmed": false, "public": true }
+      ]
+    },
+    {
+      "id": "upper",
+      "name": "Upper level",
+      "public": true,
+      "outline": [[0, 0], [51, 0], [51, 80], [0, 80]],
+      "rooms": [
+        { "id": "suite-1", "name": "Suite 1", "kind": "room", "points": [[0, 0], [25.5, 0], [25.5, 32], [0, 32]], "photos": ["img-suite-two-beds"], "sleeps": "", "notes": "", "confirmed": false, "public": true },
+        { "id": "suite-2", "name": "Suite 2", "kind": "room", "points": [[0, 32], [25.5, 32], [25.5, 53], [0, 53]], "photos": ["img-suite-bedroom"], "sleeps": "", "notes": "", "confirmed": false, "public": true },
+        { "id": "suite-3", "name": "Suite 3", "kind": "room", "points": [[0, 53], [25.5, 53], [25.5, 80], [0, 80]], "photos": ["img-suite-living-room"], "sleeps": "", "notes": "", "confirmed": false, "public": true },
+        { "id": "upper-open", "name": "Open to ballroom below", "kind": "open", "points": [[25.5, 0], [51, 0], [51, 32], [25.5, 32]], "photos": [], "notes": "", "confirmed": false, "public": true },
+        { "id": "upper-commons", "name": "Upper commons", "kind": "room", "points": [[25.5, 32], [51, 32], [51, 80], [25.5, 80]], "photos": ["img-lounge-barn-doors", "img-game-room"], "capacity": "", "notes": "", "confirmed": false, "public": true }
+      ]
+    }
+  ]
+}

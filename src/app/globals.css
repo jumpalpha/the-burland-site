@@ -418,3 +418,36 @@ td.amt { font-weight: 600; white-space: nowrap; }
   body:has(.planner) .sticky-cta, body:has(.planner) .chat { display: none; }
   body:has(.planner) { padding-bottom: 0; }
 }
+
+/* Floor plan (/floor-plan and /owner/floor-plan) */
+.fp-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; align-items: start; }
+@media (max-width: 900px) { .fp-layout { grid-template-columns: 1fr; } }
+.fp-canvas { padding: 14px; }
+.fp-svg { display: block; width: 100%; height: auto; max-height: 78vh; margin: 0 auto; touch-action: none; user-select: none; }
+.fp-outline { fill: none; stroke: var(--evergreen); stroke-width: 0.7; stroke-linejoin: round; }
+.fp-room path { stroke: var(--walnut); stroke-width: 0.25; transition: fill 0.15s; }
+.fp-room.is-clickable { cursor: pointer; }
+.fp-room.is-clickable.fp-room:not(.fp-open):hover path { fill: var(--sand); }
+.fp-room.is-selected path { fill: #e8cf9f !important; stroke: var(--brass); stroke-width: 0.5; }
+.fp-room:focus { outline: none; }
+.fp-room:focus-visible path { stroke: var(--brass); stroke-width: 0.6; }
+.fp-open path { stroke-dasharray: 1 0.8; }
+.fp-open .fp-label { fill: var(--ink-2); font-style: italic; font-weight: 400; }
+.fp-label { font-family: var(--body); font-size: 1.7px; font-weight: 600; fill: var(--evergreen); pointer-events: none; }
+.fp-sub { font-family: var(--body); font-size: 1.25px; fill: var(--ink-2); pointer-events: none; }
+.fp-street { font-family: var(--body); font-size: 1.5px; letter-spacing: 0.08px; fill: var(--walnut); text-transform: uppercase; }
+.fp-stair-lines line { stroke: var(--walnut); stroke-width: 0.18; }
+.fp-flag { fill: var(--warn); }
+.fp-hidden { font-family: var(--body); font-size: 1.1px; fill: var(--rose); pointer-events: none; }
+.fp-handle { fill: #fff; stroke: var(--brass); stroke-width: 0.35; cursor: grab; }
+.fp-handle.is-active { fill: var(--brass); }
+.fp-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.fp-photos img { width: 100%; height: 110px; object-fit: cover; border-radius: 10px; display: block; }
+.fp-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; }
+.fp-list button { width: 100%; display: flex; justify-content: space-between; gap: 10px; background: none; border: 0; border-radius: 10px; padding: 9px 10px; font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
+.fp-list button:hover { background: var(--sand-2); }
+.fp-list span { color: var(--ink-2); font-size: 0.86rem; white-space: nowrap; }
+.fp-toolbar { display: grid; gap: 10px; margin-bottom: 18px; padding: 16px 18px; }
+.fp-photo-pick { display: grid; gap: 6px; max-height: 190px; overflow: auto; padding: 8px; border: 1.5px solid var(--line); border-radius: 10px; }
+.fp-photo-pick label { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 8px; }
+.fp-photo-pick input { flex: none; margin-top: 3px; width: auto; }
