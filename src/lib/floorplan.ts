@@ -296,3 +296,60 @@ export function snapItem(it: Item, x: number, y: number, lines: { xs: number[]; 
   const dx = snapShift(x, [-w / 2, w / 2], lines.xs) , dy = snapShift(y, [-h / 2, h / 2], lines.ys);
   return [dx, dy];
 }
+
+/** Put the whole plan on the half-foot grid. On each level, wall values within 0.6 ft of each other
+ *  (and within 1 ft overall) merge into one line first, so nearly-touching walls meet cleanly.
+ *  Walls already on the grid are never merged with each other.
+ *  Shapes are kept; a room that would collapse is left as it was. Returns the new plan and how much moved. */
+export function snapPlanToGrid(plan: FloorPlan): { plan: FloorPlan; moved: number } {
+  const p: FloorPlan = JSON.parse(JSON.stringify(plan));
+  const onGrid = (v: number) => Math.abs(v * 2 - Math.round(v * 2)) < 1e-9;
+  const axisMap = (vals: number[]) => {
+    const u = [...new Set(vals)].sort((a, b) => a - b);
+    const count = new Map<number, number>();
+    vals.forEach((v) => count.set(v, (count.get(v) ?? 0) + 1));
+    const m = new Map<number, number>();
+    let grp: number[] = [];
+    const flush = () => {
+      if (!grp.length) return;
+      const ongrid = grp.filter(onGrid).sort((a, b) => count.get(b)! - count.get(a)!);
+      const total = grp.reduce((s, v) => s + count.get(v)!, 0);
+      const rep = ongrid.length ? ongrid[0] : snap(grp.reduce((s, v) => s + v * count.get(v)!, 0) / total);
+      grp.forEach((v) => m.set(v, rep));
+      grp = [];
+    };
+    // Two values that are both already on the grid are separate walls on purpose: never merge them.
+    for (const v of u) {
+      if (grp.length && (v - grp[grp.length - 1] > 0.6 || v - grp[0] > 1 || (onGrid(v) && grp.some(onGrid)))) flush();
+      grp.push(v);
+    }
+    flush();
+    return m;
+  };
+  let moved = 0;
+  for (const l of p.levels) {
+    const pts = [l.outline, ...l.rooms.map((r) => r.points)].flat();
+    const mx = axisMap(pts.map((q) => q[0])), my = axisMap(pts.map((q) => q[1]));
+    const fix = (ps: Pt[]): Pt[] => {
+      const out: Pt[] = [];
+      for (const [x, y] of ps) {
+        const q: Pt = [mx.get(x)!, my.get(y)!];
+        if (q[0] !== x || q[1] !== y) moved++;
+        const last = out[out.length - 1];
+        if (!last || last[0] !== q[0] || last[1] !== q[1]) out.push(q);
+      }
+      if (out.length > 1 && out[0][0] === out[out.length - 1][0] && out[0][1] === out[out.length - 1][1]) out.pop();
+      return out;
+    };
+    const o = fix(l.outline); if (o.length >= 3) l.outline = o;
+    for (const r of l.rooms) { const q = fix(r.points); if (q.length >= 3) r.points = q; }
+    for (const it of l.items ?? []) {
+      const nx = snap(it.x), ny = snap(it.y);
+      if (nx !== it.x || ny !== it.y) moved++;
+      it.x = nx; it.y = ny;
+      if (it.w) it.w = snap(it.w);
+      if (it.h) it.h = snap(it.h);
+    }
+  }
+  return { plan: p, moved };
+}
