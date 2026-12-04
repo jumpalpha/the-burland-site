@@ -6,9 +6,10 @@ const FILL: Record<Room["kind"], string> = { room: "#f4ecdd", bath: "#e4ecea", s
 
 /** Draws one level in feet. Shared by the public map and the owner editor. */
 export function PlanSvg({
-  level, width, depth, selected, onSelect, showFlags = false, svgRef, onBackgroundPointerDown, onRoomPointerDown, selectedItem, onItemPointerDown, children,
+  level, width, depth, selected, onSelect, showFlags = false, grid = false, svgRef, onBackgroundPointerDown, onRoomPointerDown, selectedItem, onItemPointerDown, children,
 }: {
   selectedItem?: string | null;
+  grid?: boolean;
   onItemPointerDown?: (e: RPointerEvent<SVGGElement>, item: Item) => void;
   level: Level;
   width: number;
@@ -64,6 +65,7 @@ export function PlanSvg({
           </g>
         );
       })}
+      {grid && <GridLines x0={Math.floor(Math.min(0, b.x0)) - 2} y0={Math.floor(Math.min(0, b.y0)) - 2} x1={Math.ceil(Math.max(width, b.x1)) + 2} y1={Math.ceil(b.y1) + 2} />}
       <g className="fp-suite-walls" pointerEvents="none">
         {suiteWalls(level.rooms).map(([a, b], i) => <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />)}
       </g>
@@ -220,4 +222,11 @@ function ItemMark({ item, selected, onPointerDown }: { item: Item; selected: boo
       {selected && <rect x={-bw / 2 - 0.5} y={-bh / 2 - 0.5} width={bw + 1} height={bh + 1} className="fp-item-sel" />}
     </g>
   );
+}
+
+function GridLines({ x0, y0, x1, y1 }: { x0: number; y0: number; x1: number; y1: number }) {
+  const lines = [];
+  for (let x = x0; x <= x1; x++) lines.push(<line key={"x" + x} x1={x} x2={x} y1={y0} y2={y1} className={x % 5 === 0 ? "fp-grid-5" : "fp-grid-1"} />);
+  for (let y = y0; y <= y1; y++) lines.push(<line key={"y" + y} y1={y} y2={y} x1={x0} x2={x1} className={y % 5 === 0 ? "fp-grid-5" : "fp-grid-1"} />);
+  return <g pointerEvents="none">{lines}</g>;
 }

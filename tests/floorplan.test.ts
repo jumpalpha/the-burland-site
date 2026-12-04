@@ -73,3 +73,14 @@ describe("suite walls", () => {
     expect(walls.length).toBe(2);
   });
 });
+
+describe("snapping", () => {
+  it("locks onto a nearby wall line, otherwise the half-foot grid", async () => {
+    const { snapAxis, snapShift } = await import("../src/lib/floorplan");
+    expect(snapAxis(25.2, [0, 25.5, 51])).toBe(25.5);
+    expect(snapAxis(12.2, [0, 25.5, 51])).toBe(12);
+    // moving a room whose edges are at 0 and 10 by ~15.3 lines its right edge up with the wall at 25.5
+    expect(snapShift(15.3, [0, 10], [25.5])).toBe(15.5);
+    expect(snapShift(3.3, [0, 10], [25.5])).toBe(3.5);
+  });
+});

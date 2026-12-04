@@ -253,3 +253,41 @@ export function suiteWalls(rooms: Room[]): [Pt, Pt][] {
   }
   return out;
 }
+
+// ---- Snapping for the editor -------------------------------------------------------------
+
+export const SNAP_TOL = 0.75; // feet: how close a drag must come to a wall line to lock onto it
+export const GRID = 0.5;
+
+/** Every wall line on a level (x values of vertical walls, y values of horizontal walls), leaving one room out. */
+export function wallLines(level: Level, skipRoomId?: string | null): { xs: number[]; ys: number[] } {
+  const xs = new Set<number>(), ys = new Set<number>();
+  const add = (pts: Pt[]) => pts.forEach(([x, y]) => { xs.add(x); ys.add(y); });
+  add(level.outline);
+  level.rooms.forEach((r) => { if (r.id !== skipRoomId) add(r.points); });
+  return { xs: [...xs], ys: [...ys] };
+}
+
+/** Lock onto the nearest wall line within tolerance, otherwise onto the half-foot grid. */
+export function snapAxis(v: number, lines: number[], tol = SNAP_TOL): number {
+  let best = v, bestD = tol;
+  for (const l of lines) { const d = Math.abs(l - v); if (d < bestD) { bestD = d; best = l; } }
+  return bestD < tol ? best : snap(v, GRID);
+}
+
+/** Shift that best lines any of `edges` up with a wall line; falls back to a half-foot step. */
+export function snapShift(raw: number, edges: number[], lines: number[], tol = SNAP_TOL): number {
+  let best = snap(raw, GRID), bestD = tol;
+  for (const e of edges) for (const l of lines) {
+    const d = Math.abs(e + raw - l);
+    if (d < bestD) { bestD = d; best = l - e; }
+  }
+  return best;
+}
+
+/** Center for a piece of furniture so its sides sit against nearby walls. */
+export function snapItem(it: Item, x: number, y: number, lines: { xs: number[]; ys: number[] }): Pt {
+  const { w, h } = itemSize(it);
+  const dx = snapShift(x, [-w / 2, w / 2], lines.xs) , dy = snapShift(y, [-h / 2, h / 2], lines.ys);
+  return [dx, dy];
+}

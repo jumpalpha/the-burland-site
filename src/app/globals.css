@@ -469,3 +469,5 @@ td.amt { font-weight: 600; white-space: nowrap; }
 .fp-suite-walls line { stroke: var(--evergreen); stroke-width: 0.6; stroke-linecap: square; }
 .fp-under { fill: var(--sand-2); stroke-dasharray: 0.4 0.3; }
 .fp-ladder { fill: var(--walnut); opacity: 0.55; }
+.fp-grid-1 { stroke: rgba(90, 62, 43, 0.12); stroke-width: 0.05; }
+.fp-grid-5 { stroke: rgba(90, 62, 43, 0.22); stroke-width: 0.09; }

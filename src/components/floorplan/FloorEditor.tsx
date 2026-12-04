@@ -4,7 +4,7 @@ import { PlanSvg } from "./PlanSvg";
 import { FloorMap } from "./FloorMap";
 import { PHOTOS } from "@/lib/content";
 import {
-  FLOOR_PLAN, ITEM_SPECS, ITEM_TYPES, KINDS, KIND_LABEL, areaSqFt, bedSummary, bounds, labelPoint, publicPlan, roomTotals, slug, snap, validatePlan,
+  FLOOR_PLAN, ITEM_SPECS, ITEM_TYPES, KINDS, KIND_LABEL, areaSqFt, bedSummary, bounds, itemSize, labelPoint, publicPlan, roomTotals, slug, snap, snapAxis, snapItem, snapShift, validatePlan, wallLines,
   type FloorPlan, type Item, type ItemType, type Pt, type Room, type RoomKind,
 } from "@/lib/floorplan";
 
@@ -28,6 +28,8 @@ export function FloorEditor() {
   const [selItem, setSelItem] = useState<string | null>(null);
   const [outlineMode, setOutlineMode] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [snapOn, setSnapOn] = useState(true);
+  const [gridOn, setGridOn] = useState(true);
   const [msg, setMsg] = useState("");
   const [oldDraft, setOldDraft] = useState<FloorPlan | null>(null);
   const history = useRef<FloorPlan[]>([]);
@@ -73,7 +75,7 @@ export function FloorEditor() {
     const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
     const m = svg.getScreenCTM(); if (!m) return [0, 0];
     const p = pt.matrixTransform(m.inverse());
-    return [snap(p.x), snap(p.y)];
+    return [p.x, p.y];
   };
 
   // Dragging: one history entry per drag, then live updates without new entries.
@@ -90,13 +92,33 @@ export function FloorEditor() {
       const lv = next.levels.find((l) => l.id === level.id)!;
       if (d.kind === "vertex") {
         const pts = d.roomId ? lv.rooms.find((r) => r.id === d.roomId)?.points : lv.outline;
-        if (pts) pts[d.index] = [x, y];
+        if (pts && snapOn) {
+          // Lock onto other rooms' walls and this room's other corners, else the half-foot grid.
+          const lines = wallLines(lv, d.roomId);
+          if (d.roomId) pts.forEach(([px, py], i) => { if (i !== d.index) { lines.xs.push(px); lines.ys.push(py); } });
+          pts[d.index] = [snapAxis(x, lines.xs), snapAxis(y, lines.ys)];
+        } else if (pts) pts[d.index] = [snap(x, 0.1), snap(y, 0.1)];
       } else if (d.kind === "item") {
         const it = (lv.items ?? []).find((i) => i.id === d.itemId);
-        if (it) { it.x = snap(d.orig[0] + x - d.start[0], 0.25); it.y = snap(d.orig[1] + y - d.start[1], 0.25); }
+        if (it) {
+          const cx = d.orig[0] + x - d.start[0], cy = d.orig[1] + y - d.start[1];
+          [it.x, it.y] = snapOn ? snapItem(it, cx, cy, wallLines(lv)) : [snap(cx, 0.1), snap(cy, 0.1)];
+          // Keep furniture inside the building; entrance markers may sit on or outside the wall.
+          if (!it.type.startsWith("entrance")) {
+            const ob = bounds(lv.outline), { w, h } = itemSize(it);
+            it.x = Math.min(Math.max(it.x, ob.x0 + w / 2), ob.x1 - w / 2);
+            it.y = Math.min(Math.max(it.y, ob.y0 + h / 2), ob.y1 - h / 2);
+          }
+        }
       } else {
         const r = lv.rooms.find((r) => r.id === d.roomId);
-        if (r) { const dx = x - d.start[0], dy = y - d.start[1]; r.points = d.orig.map(([px, py]) => [px + dx, py + dy]); }
+        if (r) {
+          const lines = wallLines(lv, r.id);
+          const rawX = x - d.start[0], rawY = y - d.start[1];
+          const dx = snapOn ? snapShift(rawX, d.orig.map((p) => p[0]), lines.xs) : snap(rawX, 0.1);
+          const dy = snapOn ? snapShift(rawY, d.orig.map((p) => p[1]), lines.ys) : snap(rawY, 0.1);
+          r.points = d.orig.map(([px, py]) => [px + dx, py + dy]);
+        }
       }
       return next;
     });
@@ -114,7 +136,7 @@ export function FloorEditor() {
   const addItem = (type: ItemType) => {
     const [cx, cy] = room ? labelPoint(room.points) : (() => { const b = bounds(level.outline); return [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2] as Pt; })();
     const id = newItemId(type, plan);
-    commit((p) => { const l = p.levels.find((l) => l.id === level.id)!; (l.items ??= []).push({ id, type, x: snap(cx, 0.25), y: snap(cy, 0.25), rot: 0 }); });
+    commit((p) => { const l = p.levels.find((l) => l.id === level.id)!; (l.items ??= []).push({ id, type, x: snap(cx), y: snap(cy), rot: 0 }); });
     setSelItem(id); setSel(null); setVtx(null); setOutlineMode(false);
   };
   const duplicateItem = () => {
@@ -195,6 +217,8 @@ export function FloorEditor() {
         <div className="row">
           <button className="btn btn-dark btn-sm" onClick={addRoom}>+ Add room</button>
           <button className="btn btn-line btn-sm" onClick={undo} title="Ctrl+Z">Undo</button>
+          <label className="row small" style={{ gap: 6 }}><input type="checkbox" checked={snapOn} onChange={(e) => setSnapOn(e.target.checked)} /> Snap to walls &amp; grid</label>
+          <label className="row small" style={{ gap: 6 }}><input type="checkbox" checked={gridOn} onChange={(e) => setGridOn(e.target.checked)} /> Show grid</label>
           <label className="row small" style={{ gap: 6 }}><input type="checkbox" checked={outlineMode} onChange={(e) => { setOutlineMode(e.target.checked); setSel(null); setVtx(null); }} /> Edit building outline</label>
           <button className="btn btn-line btn-sm" onClick={() => setPreview(true)}>Preview public map</button>
         </div>
@@ -228,6 +252,7 @@ export function FloorEditor() {
             selectedItem={selItem}
             onItemPointerDown={outlineMode ? undefined : (e, it) => { setSelItem(it.id); setSel(null); setVtx(null); startDrag({ kind: "item", itemId: it.id, start: toFeet(e), orig: [it.x, it.y] }, e); }}
             showFlags
+            grid={gridOn}
             svgRef={svgRef}
             onRoomPointerDown={(e, r) => { if (!outlineMode) startDrag({ kind: "move", roomId: r.id, start: toFeet(e), orig: clone(r.points) }, e); }}
           >
@@ -244,7 +269,7 @@ export function FloorEditor() {
           </PlanSvg>
           <DragSurface svgRef={svgRef} onMove={onMove} onEnd={endDrag} />
           <p className="small" style={{ color: "var(--ink-2)", margin: "10px 0 0" }}>
-            Drag a room to move it. Drag a corner dot to reshape. Drag furniture to place it; press R to turn it, Delete to remove it. The orange dot marks rooms not confirmed yet.
+            Drag a room to move it. Drag a corner dot to reshape. Drag furniture to place it; press R to turn it, Delete to remove it. With snapping on, corners and furniture lock onto nearby walls, otherwise onto the half-foot grid (grid lines every foot, darker every 5 ft). The orange dot marks rooms not confirmed yet.
           </p>
         </div>
 
