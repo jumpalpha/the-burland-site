@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FLOOR_PLAN, areaSqFt, labelPoint, publicPlan, snap, validatePlan, type Pt } from "../src/lib/floorplan";
+import { FLOOR_PLAN, areaSqFt, bedSummary, labelPoint, publicPlan, roomTotals, snap, validatePlan, type Level, type Pt } from "../src/lib/floorplan";
 
 describe("floor plan", () => {
   it("measures rectangles and L-shapes in square feet", () => {
@@ -28,5 +28,44 @@ describe("floor plan", () => {
     const dup = JSON.parse(JSON.stringify(FLOOR_PLAN));
     dup.levels[1].rooms[1].id = dup.levels[1].rooms[0].id;
     expect(validatePlan(dup).join(" ")).toMatch(/used twice/);
+  });
+
+  it("counts beds and seats inside a room, including a suite's bedrooms", () => {
+    const sq = (x0: number, y0: number, x1: number, y1: number): Pt[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    const room = (id: string, points: Pt[]) => ({ id, name: id, kind: "room" as const, points, photos: [], notes: "", confirmed: false, public: true });
+    const level: Level = {
+      id: "t", name: "t", public: true, outline: sq(0, 0, 40, 20),
+      rooms: [room("suite-1", sq(0, 0, 20, 20)), room("suite-1-bed-a", sq(20, 0, 30, 20)), room("hall", sq(30, 0, 40, 20))],
+      items: [
+        { id: "q1", type: "queen", x: 5, y: 5, rot: 0 },
+        { id: "q2", type: "queen", x: 25, y: 5, rot: 90 },
+        { id: "s1", type: "sofabed", x: 10, y: 15, rot: 0 },
+        { id: "t1", type: "table-round", x: 35, y: 10, rot: 0 },
+        { id: "a1", type: "table-area", x: 35, y: 10, rot: 0, seats: 40 },
+      ],
+    };
+    const suite = roomTotals(level, level.rooms[0]);
+    expect(suite).toMatchObject({ queens: 2, sofabeds: 1, sleeps: 6, seats: 0 });
+    expect(bedSummary(suite)).toBe("2 queen beds, 1 hide-a-bed couch");
+    expect(roomTotals(level, level.rooms[1])).toMatchObject({ queens: 1, sleeps: 2 });
+    expect(roomTotals(level, level.rooms[2])).toMatchObject({ tables: 1, areas: 1, seats: 48 });
+  });
+  it("rejects unknown furniture", () => {
+    const bad = JSON.parse(JSON.stringify(FLOOR_PLAN));
+    bad.levels[1].items = [{ id: "x1", type: "piano", x: 1, y: 1, rot: 0 }];
+    expect(validatePlan(bad).join(" ")).toMatch(/unknown furniture/);
+  });
+});
+
+describe("suite walls", () => {
+  it("draws only walls between different suites or a suite and a shared space", async () => {
+    const { suiteWalls } = await import("../src/lib/floorplan");
+    const sq = (x0: number, y0: number, x1: number, y1: number): [number, number][] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    const room = (id: string, points: [number, number][]) => ({ id, name: id, kind: "room" as const, points, photos: [], notes: "", confirmed: false, public: true });
+    const rooms = [room("suite-1", sq(0, 0, 10, 10)), room("suite-1-bed", sq(10, 0, 20, 10)), room("suite-2", sq(0, 10, 20, 20))];
+    const walls = suiteWalls(rooms);
+    // suite-1 | suite-1-bed share x=10 but same suite: not drawn. Both touch suite-2 along y=10.
+    expect(walls.every(([a, b]) => a[1] === 10 && b[1] === 10)).toBe(true);
+    expect(walls.length).toBe(2);
   });
 });

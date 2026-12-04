@@ -3,7 +3,7 @@
 import data from "./floorplan.json";
 
 export type Pt = [number, number];
-export type RoomKind = "room" | "service" | "stairs" | "open";
+export type RoomKind = "room" | "bath" | "service" | "stairs" | "open";
 
 export interface Room {
   id: string;
@@ -18,12 +18,28 @@ export interface Room {
   public: boolean;
 }
 
+export type ItemType = "queen" | "sofabed" | "table-6" | "table-8" | "table-round" | "table-area" | "entrance" | "entrance-accessible";
+
+/** Furniture placed on a level. x, y is the center in feet; w and h are only used for table areas. */
+export interface Item {
+  id: string;
+  type: ItemType;
+  x: number;
+  y: number;
+  rot: number;
+  w?: number;
+  h?: number;
+  label?: string;
+  seats?: number;
+}
+
 export interface Level {
   id: string;
   name: string;
   public: boolean;
   outline: Pt[];
   rooms: Room[];
+  items?: Item[];
 }
 
 export interface FloorPlan {
@@ -36,8 +52,53 @@ export interface FloorPlan {
 }
 
 export const FLOOR_PLAN = data as FloorPlan;
-export const KINDS: RoomKind[] = ["room", "service", "stairs", "open"];
-export const KIND_LABEL: Record<RoomKind, string> = { room: "Room", service: "Hall / service", stairs: "Stairs", open: "Open to below" };
+
+/** Footprints in feet. Queen 60x80 in; hide-a-bed ~7 ft couch; banquet tables 30 in deep; 60 in rounds. */
+export const ITEM_SPECS: Record<ItemType, { label: string; w: number; h: number; sleeps: number; seats: number }> = {
+  queen: { label: "Queen bed", w: 5, h: 6.67, sleeps: 2, seats: 0 },
+  sofabed: { label: "Hide-a-bed couch", w: 7, h: 3, sleeps: 2, seats: 0 },
+  "table-6": { label: "6 ft table", w: 6, h: 2.5, sleeps: 0, seats: 6 },
+  "table-8": { label: "8 ft table", w: 8, h: 2.5, sleeps: 0, seats: 8 },
+  "table-round": { label: "60 in round table", w: 5, h: 5, sleeps: 0, seats: 8 },
+  "table-area": { label: "Table area", w: 20, h: 12, sleeps: 0, seats: 0 },
+  entrance: { label: "Entrance", w: 4, h: 2, sleeps: 0, seats: 0 },
+  "entrance-accessible": { label: "Accessible entrance", w: 4, h: 2, sleeps: 0, seats: 0 },
+};
+export const ITEM_TYPES = Object.keys(ITEM_SPECS) as ItemType[];
+
+export function itemSize(it: Item): { w: number; h: number } {
+  const spec = ITEM_SPECS[it.type];
+  const w = it.type === "table-area" ? it.w ?? spec.w : spec.w;
+  const h = it.type === "table-area" ? it.h ?? spec.h : spec.h;
+  return it.rot % 180 === 0 ? { w, h } : { w: h, h: w };
+}
+
+export const itemSeats = (it: Item) => (it.type === "table-area" ? it.seats ?? 0 : ITEM_SPECS[it.type].seats);
+
+/** Beds, sleeping spots and table seats for the furniture whose center sits in this room.
+ *  A suite also counts its bedrooms: rooms whose id starts with the suite's id plus a dash. */
+export function roomTotals(level: Level, room: Room) {
+  const parts = level.rooms.filter((r) => r.id === room.id || r.id.startsWith(room.id + "-"));
+  const items = (level.items ?? []).filter((it) => parts.some((r) => inside([it.x, it.y], r.points)));
+  const queens = items.filter((i) => i.type === "queen").length;
+  const sofabeds = items.filter((i) => i.type === "sofabed").length;
+  const tables = items.filter((i) => i.type.startsWith("table-") && i.type !== "table-area").length;
+  const areas = items.filter((i) => i.type === "table-area").length;
+  const sleeps = items.reduce((n, i) => n + ITEM_SPECS[i.type].sleeps, 0);
+  const seats = items.reduce((n, i) => n + itemSeats(i), 0);
+  const baths = parts.filter((r) => r.kind === "bath").length;
+  return { queens, sofabeds, tables, areas, sleeps, seats, baths };
+}
+
+/** "2 queen beds, 1 hide-a-bed couch" style summary. */
+export function bedSummary(t: { queens: number; sofabeds: number }): string {
+  const parts = [];
+  if (t.queens) parts.push(`${t.queens} queen bed${t.queens > 1 ? "s" : ""}`);
+  if (t.sofabeds) parts.push(`${t.sofabeds} hide-a-bed couch${t.sofabeds > 1 ? "es" : ""}`);
+  return parts.join(", ");
+}
+export const KINDS: RoomKind[] = ["room", "bath", "service", "stairs", "open"];
+export const KIND_LABEL: Record<RoomKind, string> = { room: "Room", bath: "Bathroom", service: "Hall / closet / service", stairs: "Stairs", open: "Open to below" };
 
 /** Square feet of a polygon (shoelace), rounded to the nearest 5. */
 export function areaSqFt(points: Pt[]): number {
@@ -136,8 +197,50 @@ export function validatePlan(p: unknown): string[] {
       if (!Array.isArray(r.points) || r.points.length < 3 || !r.points.every(isPt)) errs.push(`${where}: needs at least 3 corner points.`);
       if (!KINDS.includes(r.kind)) errs.push(`${where}: unknown kind "${r.kind}".`);
     });
+    (l.items ?? []).forEach((it, ii) => {
+      const where = `${l.name || "Level"} › item ${ii + 1}`;
+      if (!it.id) errs.push(`${where}: missing id.`);
+      else if (ids.has(it.id)) errs.push(`${where}: id "${it.id}" is used twice.`);
+      ids.add(it.id);
+      if (!ITEM_TYPES.includes(it.type)) errs.push(`${where}: unknown furniture "${it.type}".`);
+      if (![it.x, it.y, it.rot].every((n) => typeof n === "number" && Number.isFinite(n))) errs.push(`${where}: needs x, y and rot numbers.`);
+    });
   });
   return errs;
 }
 
 export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "room";
+
+/** The suite (or space) a room belongs to: a bedroom "suite-1-bed-a" belongs to "suite-1". */
+export function unitOf(room: Room, rooms: Room[]): string {
+  let best = room.id;
+  for (const r of rooms) if (r.id !== room.id && room.id.startsWith(r.id + "-") && r.id.length < best.length) best = r.id;
+  return best;
+}
+
+const isUnit = (id: string, rooms: Room[]) => id.startsWith("suite") || rooms.some((r) => r.id !== id && r.id.startsWith(id + "-"));
+
+/** Wall segments shared by two different units where at least one side is a suite. Drawn heavier. */
+export function suiteWalls(rooms: Room[]): [Pt, Pt][] {
+  const out: [Pt, Pt][] = [];
+  const eps = 0.15;
+  const units = rooms.map((r) => unitOf(r, rooms));
+  const edges = (pts: Pt[]) => pts.map((p, i) => [p, pts[(i + 1) % pts.length]] as [Pt, Pt]);
+  for (let a = 0; a < rooms.length; a++) for (let b = a + 1; b < rooms.length; b++) {
+    if (units[a] === units[b]) continue;
+    if (!isUnit(units[a], rooms) && !isUnit(units[b], rooms)) continue;
+    if (rooms[a].kind === "open" || rooms[b].kind === "open") continue;
+    for (const [p1, p2] of edges(rooms[a].points)) for (const [q1, q2] of edges(rooms[b].points)) {
+      const dx = p2[0] - p1[0], dy = p2[1] - p1[1], len = Math.hypot(dx, dy);
+      if (len < eps) continue;
+      const ux = dx / len, uy = dy / len;
+      // both q points must lie on p's line
+      const off = (q: Pt) => Math.abs((q[0] - p1[0]) * uy - (q[1] - p1[1]) * ux);
+      if (off(q1) > eps || off(q2) > eps) continue;
+      const t = (q: Pt) => (q[0] - p1[0]) * ux + (q[1] - p1[1]) * uy;
+      const lo = Math.max(0, Math.min(t(q1), t(q2))), hi = Math.min(len, Math.max(t(q1), t(q2)));
+      if (hi - lo > 0.3) out.push([[p1[0] + ux * lo, p1[1] + uy * lo], [p1[0] + ux * hi, p1[1] + uy * hi]]);
+    }
+  }
+  return out;
+}

@@ -1,11 +1,11 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { PlanSvg } from "./PlanSvg";
 import { FloorMap } from "./FloorMap";
 import { PHOTOS } from "@/lib/content";
 import {
-  FLOOR_PLAN, KINDS, KIND_LABEL, areaSqFt, bounds, publicPlan, slug, snap, validatePlan,
-  type FloorPlan, type Pt, type Room, type RoomKind,
+  FLOOR_PLAN, ITEM_SPECS, ITEM_TYPES, KINDS, KIND_LABEL, areaSqFt, bedSummary, bounds, labelPoint, publicPlan, roomTotals, slug, snap, validatePlan,
+  type FloorPlan, type Item, type ItemType, type Pt, type Room, type RoomKind,
 } from "@/lib/floorplan";
 
 const DRAFT_KEY = "burland-floorplan-draft";
@@ -16,7 +16,8 @@ const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 
 type Drag =
   | { kind: "vertex"; roomId: string | null; index: number }
-  | { kind: "move"; roomId: string; start: Pt; orig: Pt[] };
+  | { kind: "move"; roomId: string; start: Pt; orig: Pt[] }
+  | { kind: "item"; itemId: string; start: Pt; orig: Pt };
 
 export function FloorEditor() {
   const [plan, setPlan] = useState<FloorPlan>(() => clone(FLOOR_PLAN));
@@ -24,6 +25,7 @@ export function FloorEditor() {
   const [levelId, setLevelId] = useState("main");
   const [sel, setSel] = useState<string | null>(null);
   const [vtx, setVtx] = useState<number | null>(null);
+  const [selItem, setSelItem] = useState<string | null>(null);
   const [outlineMode, setOutlineMode] = useState(false);
   const [preview, setPreview] = useState(false);
   const [msg, setMsg] = useState("");
@@ -54,13 +56,14 @@ export function FloorEditor() {
 
   const level = plan.levels.find((l) => l.id === levelId) ?? plan.levels[0];
   const room = level.rooms.find((r) => r.id === sel) ?? null;
+  const item = (level.items ?? []).find((i) => i.id === selItem) ?? null;
   const isDirty = JSON.stringify(plan) !== JSON.stringify(FLOOR_PLAN);
   const unconfirmed = plan.levels.reduce((n, l) => n + l.rooms.filter((r) => !r.confirmed).length, 0);
 
   const flash = (m: string) => { setMsg(m); window.setTimeout(() => setMsg(""), 2600); };
-  const commit = useCallback((fn: (p: FloorPlan) => void) => {
+  const commit = (fn: (p: FloorPlan) => void) => {
     setPlan((prev) => { history.current.push(prev); if (history.current.length > 80) history.current.shift(); const next = clone(prev); fn(next); return next; });
-  }, []);
+  };
   const undo = () => { const prev = history.current.pop(); if (prev) setPlan(prev); };
   const editRoom = (fn: (r: Room) => void) => commit((p) => { const r = p.levels.find((l) => l.id === level.id)?.rooms.find((x) => x.id === sel); if (r) fn(r); });
 
@@ -88,6 +91,9 @@ export function FloorEditor() {
       if (d.kind === "vertex") {
         const pts = d.roomId ? lv.rooms.find((r) => r.id === d.roomId)?.points : lv.outline;
         if (pts) pts[d.index] = [x, y];
+      } else if (d.kind === "item") {
+        const it = (lv.items ?? []).find((i) => i.id === d.itemId);
+        if (it) { it.x = snap(d.orig[0] + x - d.start[0], 0.25); it.y = snap(d.orig[1] + y - d.start[1], 0.25); }
       } else {
         const r = lv.rooms.find((r) => r.id === d.roomId);
         if (r) { const dx = x - d.start[0], dy = y - d.start[1]; r.points = d.orig.map(([px, py]) => [px + dx, py + dy]); }
@@ -97,9 +103,34 @@ export function FloorEditor() {
   };
   const endDrag = () => { drag.current = null; };
 
-  const onKey = useCallback((e: KeyboardEvent) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); const prev = history.current.pop(); if (prev) setPlan(prev); }
-  }, []);
+  const editItem = (fn: (i: Item) => void) => commit((p) => { const it = p.levels.find((l) => l.id === level.id)?.items?.find((x) => x.id === selItem); if (it) fn(it); });
+  const rotateItem = () => editItem((i) => { i.rot = (i.rot + 90) % 360; });
+  const deleteItem = () => { if (!item) return; commit((p) => { const l = p.levels.find((l) => l.id === level.id)!; l.items = (l.items ?? []).filter((i) => i.id !== item.id); }); setSelItem(null); };
+  const newItemId = (type: ItemType, p: FloorPlan) => {
+    const all = new Set(p.levels.flatMap((l) => [...l.rooms.map((r) => r.id), ...(l.items ?? []).map((i) => i.id)]));
+    let n = 1; while (all.has(`${type}-${n}`)) n++;
+    return `${type}-${n}`;
+  };
+  const addItem = (type: ItemType) => {
+    const [cx, cy] = room ? labelPoint(room.points) : (() => { const b = bounds(level.outline); return [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2] as Pt; })();
+    const id = newItemId(type, plan);
+    commit((p) => { const l = p.levels.find((l) => l.id === level.id)!; (l.items ??= []).push({ id, type, x: snap(cx, 0.25), y: snap(cy, 0.25), rot: 0 }); });
+    setSelItem(id); setSel(null); setVtx(null); setOutlineMode(false);
+  };
+  const duplicateItem = () => {
+    if (!item) return;
+    const id = newItemId(item.type, plan);
+    commit((p) => { const l = p.levels.find((l) => l.id === level.id)!; (l.items ??= []).push({ ...clone(item), id, x: item.x + 2, y: item.y + 2 }); });
+    setSelItem(id);
+  };
+
+  const onKey = (e: KeyboardEvent) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); const prev = history.current.pop(); if (prev) setPlan(prev); return; }
+    const typing = e.target instanceof HTMLElement && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+    if (typing || !selItem) return;
+    if (e.key === "r" || e.key === "R") { e.preventDefault(); rotateItem(); }
+    if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); deleteItem(); }
+  };
   useEffect(() => { window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, [onKey]);
 
   const addRoom = () => {
@@ -193,7 +224,9 @@ export function FloorEditor() {
             width={plan.width}
             depth={plan.depth}
             selected={outlineMode ? null : sel}
-            onSelect={outlineMode ? undefined : (id) => { setSel(id); setVtx(null); }}
+            onSelect={outlineMode ? undefined : (id) => { setSel(id); setVtx(null); setSelItem(null); }}
+            selectedItem={selItem}
+            onItemPointerDown={outlineMode ? undefined : (e, it) => { setSelItem(it.id); setSel(null); setVtx(null); startDrag({ kind: "item", itemId: it.id, start: toFeet(e), orig: [it.x, it.y] }, e); }}
             showFlags
             svgRef={svgRef}
             onRoomPointerDown={(e, r) => { if (!outlineMode) startDrag({ kind: "move", roomId: r.id, start: toFeet(e), orig: clone(r.points) }, e); }}
@@ -211,11 +244,40 @@ export function FloorEditor() {
           </PlanSvg>
           <DragSurface svgRef={svgRef} onMove={onMove} onEnd={endDrag} />
           <p className="small" style={{ color: "var(--ink-2)", margin: "10px 0 0" }}>
-            Drag a room to move it. Drag a corner dot to reshape. Everything snaps to half a foot. The orange dot marks rooms not confirmed yet.
+            Drag a room to move it. Drag a corner dot to reshape. Drag furniture to place it; press R to turn it, Delete to remove it. The orange dot marks rooms not confirmed yet.
           </p>
         </div>
 
         <aside className="fp-side">
+          <div className="card" style={{ display: "grid", gap: 10, marginBottom: 14 }}>
+            <strong>Add furniture{room ? ` to ${room.name}` : ""}</strong>
+            <div className="row" style={{ gap: 8 }}>
+              {ITEM_TYPES.map((t) => <button key={t} className="btn btn-line btn-sm" onClick={() => addItem(t)}>+ {ITEM_SPECS[t].label}</button>)}
+            </div>
+            <p className="small" style={{ margin: 0, color: "var(--ink-2)" }}>Click a room first to drop it in that room. Beds count toward the room&apos;s &ldquo;sleeps&rdquo; automatically.</p>
+          </div>
+
+          {item && (
+            <div className="card" style={{ display: "grid", gap: 12, marginBottom: 14 }}>
+              <strong>{ITEM_SPECS[item.type].label}</strong>
+              <div className="row" style={{ gap: 8 }}>
+                <button className="btn btn-line btn-sm" onClick={rotateItem}>Turn 90° (R)</button>
+                <button className="btn btn-line btn-sm" onClick={duplicateItem}>Duplicate</button>
+                <button className="btn btn-line btn-sm" style={{ borderColor: "var(--rose)", color: "var(--rose)" }} onClick={deleteItem}>Remove</button>
+              </div>
+              {item.type === "table-area" && (
+                <>
+                  <label className="field"><span>Label</span><input value={item.label ?? ""} placeholder="Table area" onChange={(e) => editItem((i) => { i.label = e.target.value; })} /></label>
+                  <div className="row" style={{ gap: 8 }}>
+                    <label className="field" style={{ width: 90 }}><span>Width (ft)</span><input type="number" step={0.5} min={2} value={item.w ?? ITEM_SPECS["table-area"].w} onChange={(e) => editItem((i) => { i.w = Math.max(2, Number(e.target.value)); })} /></label>
+                    <label className="field" style={{ width: 90 }}><span>Depth (ft)</span><input type="number" step={0.5} min={2} value={item.h ?? ITEM_SPECS["table-area"].h} onChange={(e) => editItem((i) => { i.h = Math.max(2, Number(e.target.value)); })} /></label>
+                    <label className="field" style={{ width: 90 }}><span>Seats</span><input type="number" min={0} value={item.seats ?? ""} onChange={(e) => editItem((i) => { i.seats = e.target.value ? Math.max(0, Number(e.target.value)) : undefined; })} /></label>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
           <div className="card" style={{ display: "grid", gap: 12 }}>
             <div className="row" style={{ justifyContent: "space-between" }}>
               <strong>{level.name}</strong>
@@ -249,6 +311,10 @@ export function FloorEditor() {
                 <strong>~{areaSqFt(room.points).toLocaleString()} sq ft</strong>
                 <label className="row small" style={{ gap: 6 }}><input type="checkbox" checked={room.confirmed} onChange={(e) => editRoom((r) => { r.confirmed = e.target.checked; })} /> Confirmed</label>
               </div>
+              {(() => { const t = roomTotals(level, room); return (t.sleeps || t.seats) ? (
+                <p className="small" style={{ margin: 0, color: "var(--ink-2)" }}>
+                  From furniture: {[bedSummary(t), t.sleeps ? `sleeps ${t.sleeps}` : "", t.seats ? `seats ${t.seats}` : ""].filter(Boolean).join(" · ")}. Leave Seats/Sleeps blank to use these.
+                </p>) : null; })()}
               <label className="field"><span>Name</span><input value={room.name} onChange={(e) => editRoom((r) => { r.name = e.target.value; })} onBlur={() => { if (room.id.startsWith("new-room")) { const id = slug(room.name); const taken = plan.levels.some((l) => l.rooms.some((r) => r.id === id)); if (!taken) { editRoom((r) => { r.id = id; }); setSel(id); } } }} /></label>
               <label className="field"><span>Type</span>
                 <select value={room.kind} onChange={(e) => editRoom((r) => { r.kind = e.target.value as RoomKind; })}>
@@ -256,8 +322,8 @@ export function FloorEditor() {
                 </select>
               </label>
               <div className="row" style={{ gap: 8 }}>
-                <label className="field" style={{ flex: 1 }}><span>Seats</span><input value={room.capacity ?? ""} placeholder="e.g. 150" onChange={(e) => editRoom((r) => { r.capacity = e.target.value; })} /></label>
-                <label className="field" style={{ flex: 1 }}><span>Sleeps</span><input value={room.sleeps ?? ""} placeholder="e.g. 6" onChange={(e) => editRoom((r) => { r.sleeps = e.target.value; })} /></label>
+                <label className="field" style={{ flex: 1 }}><span>Seats</span><input value={room.capacity ?? ""} placeholder="auto" onChange={(e) => editRoom((r) => { r.capacity = e.target.value; })} /></label>
+                <label className="field" style={{ flex: 1 }}><span>Sleeps</span><input value={room.sleeps ?? ""} placeholder="auto" onChange={(e) => editRoom((r) => { r.sleeps = e.target.value; })} /></label>
               </div>
               <label className="field"><span>Notes (shown to visitors)</span><textarea value={room.notes} style={{ minHeight: 70 }} onChange={(e) => editRoom((r) => { r.notes = e.target.value; })} /></label>
               <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>

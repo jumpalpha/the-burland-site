@@ -433,8 +433,8 @@ td.amt { font-weight: 600; white-space: nowrap; }
 .fp-room:focus-visible path { stroke: var(--brass); stroke-width: 0.6; }
 .fp-open path { stroke-dasharray: 1 0.8; }
 .fp-open .fp-label { fill: var(--ink-2); font-style: italic; font-weight: 400; }
-.fp-label { font-family: var(--body); font-size: 1.7px; font-weight: 600; fill: var(--evergreen); pointer-events: none; }
-.fp-sub { font-family: var(--body); font-size: 1.25px; fill: var(--ink-2); pointer-events: none; }
+.fp-label { paint-order: stroke; stroke: #fbf8f2; stroke-width: 0.45px; stroke-linejoin: round; font-family: var(--body); font-size: 1.7px; font-weight: 600; fill: var(--evergreen); pointer-events: none; }
+.fp-sub { paint-order: stroke; stroke: #fbf8f2; stroke-width: 0.35px; font-family: var(--body); font-size: 1.25px; fill: var(--ink-2); pointer-events: none; }
 .fp-street { font-family: var(--body); font-size: 1.5px; letter-spacing: 0.08px; fill: var(--walnut); text-transform: uppercase; }
 .fp-stair-lines line { stroke: var(--walnut); stroke-width: 0.18; }
 .fp-flag { fill: var(--warn); }
@@ -451,3 +451,19 @@ td.amt { font-weight: 600; white-space: nowrap; }
 .fp-photo-pick { display: grid; gap: 6px; max-height: 190px; overflow: auto; padding: 8px; border: 1.5px solid var(--line); border-radius: 10px; }
 .fp-photo-pick label { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 8px; }
 .fp-photo-pick input { flex: none; margin-top: 3px; width: auto; }
+.fp-bed { fill: #fff; stroke: var(--walnut); stroke-width: 0.18; }
+.fp-pillow { fill: var(--sand-2); stroke: var(--walnut); stroke-width: 0.12; }
+.fp-fold { stroke: var(--walnut); stroke-width: 0.1; opacity: 0.6; }
+.fp-sofa { fill: #d9c9ad; stroke: var(--walnut); stroke-width: 0.18; }
+.fp-sofa-back { fill: #c4b08e; }
+.fp-table { fill: #fff; stroke: var(--walnut); stroke-width: 0.18; }
+.fp-chair { fill: var(--sand); stroke: var(--walnut); stroke-width: 0.1; }
+.fp-area { fill: rgba(184, 137, 62, 0.1); stroke: var(--brass); stroke-width: 0.22; stroke-dasharray: 0.8 0.5; }
+.fp-area-label { font-family: var(--body); font-size: 1.4px; font-weight: 600; fill: var(--walnut); pointer-events: none; }
+.fp-area-sub { font-family: var(--body); font-size: 1.1px; fill: var(--walnut); pointer-events: none; }
+.fp-items.is-editable .fp-item { cursor: grab; }
+.fp-item-sel { fill: none; stroke: var(--brass); stroke-width: 0.25; stroke-dasharray: 0.6 0.4; pointer-events: none; }
+.fp-entry { fill: var(--brass); stroke: #fff; stroke-width: 0.15; }
+.fp-entry-label { font-family: var(--body); font-size: 1.2px; font-weight: 700; fill: var(--brass); letter-spacing: 0.03px; pointer-events: none; }
+.fp-bath path { stroke-dasharray: none; }
+.fp-suite-walls line { stroke: var(--evergreen); stroke-width: 0.6; stroke-linecap: square; }
