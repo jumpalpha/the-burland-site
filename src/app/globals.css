@@ -467,3 +467,5 @@ td.amt { font-weight: 600; white-space: nowrap; }
 .fp-entry-label { font-family: var(--body); font-size: 1.2px; font-weight: 700; fill: var(--brass); letter-spacing: 0.03px; pointer-events: none; }
 .fp-bath path { stroke-dasharray: none; }
 .fp-suite-walls line { stroke: var(--evergreen); stroke-width: 0.6; stroke-linecap: square; }
+.fp-under { fill: var(--sand-2); stroke-dasharray: 0.4 0.3; }
+.fp-ladder { fill: var(--walnut); opacity: 0.55; }

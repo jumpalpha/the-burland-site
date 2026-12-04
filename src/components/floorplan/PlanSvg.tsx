@@ -123,6 +123,46 @@ function ItemMark({ item, selected, onPointerDown }: { item: Item; selected: boo
         </>
       );
       break;
+    case "single":
+      body = (
+        <>
+          <rect x={x} y={y} width={w} height={h} rx={0.25} className="fp-bed" />
+          <rect x={x + 0.35} y={y + 0.3} width={w - 0.7} height={1} rx={0.3} className="fp-pillow" />
+          <line x1={x} x2={x + w} y1={y + 1.8} y2={y + 1.8} className="fp-fold" />
+        </>
+      );
+      break;
+    case "trundle":
+      body = (
+        <>
+          <rect x={x + 0.35} y={y + 0.6} width={w} height={h - 0.6} rx={0.25} className="fp-bed fp-under" />
+          <rect x={x} y={y} width={w} height={h} rx={0.25} className="fp-bed" />
+          <rect x={x + 0.35} y={y + 0.3} width={w - 0.7} height={1} rx={0.3} className="fp-pillow" />
+          <line x1={x} x2={x + w} y1={y + h - 1.1} y2={y + h - 1.1} className="fp-fold" strokeDasharray="0.4 0.3" />
+        </>
+      );
+      break;
+    case "bunk":
+      body = (
+        <>
+          <rect x={x} y={y} width={w} height={h} rx={0.25} className="fp-bed" />
+          <rect x={x + 0.35} y={y + 0.3} width={w - 0.7} height={1} rx={0.3} className="fp-pillow" />
+          <line x1={x} x2={x + w} y1={y} y2={y + h} className="fp-fold" />
+          <line x1={x + w} x2={x} y1={y} y2={y + h} className="fp-fold" />
+          <rect x={x + w - 0.5} y={y + 1.6} width={0.5} height={2.4} className="fp-ladder" />
+        </>
+      );
+      break;
+    case "lounge-chair":
+      body = (
+        <>
+          <rect x={x} y={y} width={w} height={h} rx={0.5} className="fp-sofa" />
+          <rect x={x + 0.45} y={y} width={w - 0.9} height={0.7} className="fp-sofa-back" />
+          <line x1={x + 0.45} x2={x + 0.45} y1={y} y2={y + h} className="fp-fold" />
+          <line x1={x + w - 0.45} x2={x + w - 0.45} y1={y} y2={y + h} className="fp-fold" />
+        </>
+      );
+      break;
     case "sofabed":
       body = (
         <>

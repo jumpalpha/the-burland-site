@@ -40,13 +40,17 @@ describe("floor plan", () => {
         { id: "q1", type: "queen", x: 5, y: 5, rot: 0 },
         { id: "q2", type: "queen", x: 25, y: 5, rot: 90 },
         { id: "s1", type: "sofabed", x: 10, y: 15, rot: 0 },
+        { id: "b1", type: "bunk", x: 12, y: 5, rot: 0 },
+        { id: "t2", type: "trundle", x: 15, y: 5, rot: 0 },
+        { id: "g1", type: "single", x: 17, y: 5, rot: 0 },
+        { id: "l1", type: "lounge-chair", x: 3, y: 15, rot: 0 },
         { id: "t1", type: "table-round", x: 35, y: 10, rot: 0 },
         { id: "a1", type: "table-area", x: 35, y: 10, rot: 0, seats: 40 },
       ],
     };
     const suite = roomTotals(level, level.rooms[0]);
-    expect(suite).toMatchObject({ queens: 2, sofabeds: 1, sleeps: 6, seats: 0 });
-    expect(bedSummary(suite)).toBe("2 queen beds, 1 hide-a-bed couch");
+    expect(suite).toMatchObject({ queens: 2, singles: 1, trundles: 1, bunks: 1, sofabeds: 1, sleeps: 11, seats: 0 });
+    expect(bedSummary(suite)).toBe("2 queen beds, 1 single bed, 1 trundle bed, 1 bunk bed, 1 hide-a-bed couch");
     expect(roomTotals(level, level.rooms[1])).toMatchObject({ queens: 1, sleeps: 2 });
     expect(roomTotals(level, level.rooms[2])).toMatchObject({ tables: 1, areas: 1, seats: 48 });
   });

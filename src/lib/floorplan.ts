@@ -18,7 +18,7 @@ export interface Room {
   public: boolean;
 }
 
-export type ItemType = "queen" | "sofabed" | "table-6" | "table-8" | "table-round" | "table-area" | "entrance" | "entrance-accessible";
+export type ItemType = "queen" | "single" | "trundle" | "bunk" | "sofabed" | "lounge-chair" | "table-6" | "table-8" | "table-round" | "table-area" | "entrance" | "entrance-accessible";
 
 /** Furniture placed on a level. x, y is the center in feet; w and h are only used for table areas. */
 export interface Item {
@@ -56,7 +56,11 @@ export const FLOOR_PLAN = data as FloorPlan;
 /** Footprints in feet. Queen 60x80 in; hide-a-bed ~7 ft couch; banquet tables 30 in deep; 60 in rounds. */
 export const ITEM_SPECS: Record<ItemType, { label: string; w: number; h: number; sleeps: number; seats: number }> = {
   queen: { label: "Queen bed", w: 5, h: 6.67, sleeps: 2, seats: 0 },
+  single: { label: "Single bed", w: 3.25, h: 6.25, sleeps: 1, seats: 0 },
+  trundle: { label: "Trundle bed", w: 3.25, h: 6.25, sleeps: 2, seats: 0 },
+  bunk: { label: "Bunk bed", w: 3.5, h: 6.5, sleeps: 2, seats: 0 },
   sofabed: { label: "Hide-a-bed couch", w: 7, h: 3, sleeps: 2, seats: 0 },
+  "lounge-chair": { label: "Lounge chair", w: 2.75, h: 3, sleeps: 0, seats: 1 },
   "table-6": { label: "6 ft table", w: 6, h: 2.5, sleeps: 0, seats: 6 },
   "table-8": { label: "8 ft table", w: 8, h: 2.5, sleeps: 0, seats: 8 },
   "table-round": { label: "60 in round table", w: 5, h: 5, sleeps: 0, seats: 8 },
@@ -80,22 +84,27 @@ export const itemSeats = (it: Item) => (it.type === "table-area" ? it.seats ?? 0
 export function roomTotals(level: Level, room: Room) {
   const parts = level.rooms.filter((r) => r.id === room.id || r.id.startsWith(room.id + "-"));
   const items = (level.items ?? []).filter((it) => parts.some((r) => inside([it.x, it.y], r.points)));
-  const queens = items.filter((i) => i.type === "queen").length;
-  const sofabeds = items.filter((i) => i.type === "sofabed").length;
+  const count = (t: ItemType) => items.filter((i) => i.type === t).length;
+  const queens = count("queen"), singles = count("single"), trundles = count("trundle"), bunks = count("bunk"), sofabeds = count("sofabed");
   const tables = items.filter((i) => i.type.startsWith("table-") && i.type !== "table-area").length;
   const areas = items.filter((i) => i.type === "table-area").length;
   const sleeps = items.reduce((n, i) => n + ITEM_SPECS[i.type].sleeps, 0);
-  const seats = items.reduce((n, i) => n + itemSeats(i), 0);
+  // Lounge chairs are seating, not table seats.
+  const seats = items.filter((i) => i.type !== "lounge-chair").reduce((n, i) => n + itemSeats(i), 0);
   const baths = parts.filter((r) => r.kind === "bath").length;
-  return { queens, sofabeds, tables, areas, sleeps, seats, baths };
+  return { queens, singles, trundles, bunks, sofabeds, tables, areas, sleeps, seats, baths };
 }
 
-/** "2 queen beds, 1 hide-a-bed couch" style summary. */
-export function bedSummary(t: { queens: number; sofabeds: number }): string {
-  const parts = [];
-  if (t.queens) parts.push(`${t.queens} queen bed${t.queens > 1 ? "s" : ""}`);
-  if (t.sofabeds) parts.push(`${t.sofabeds} hide-a-bed couch${t.sofabeds > 1 ? "es" : ""}`);
-  return parts.join(", ");
+/** "2 queen beds, 1 bunk bed, 1 hide-a-bed couch" style summary. */
+export function bedSummary(t: { queens: number; singles?: number; trundles?: number; bunks?: number; sofabeds: number }): string {
+  const one = (n: number | undefined, word: string, plural = word + "s") => (n ? `${n} ${n > 1 ? plural : word}` : "");
+  return [
+    one(t.queens, "queen bed"),
+    one(t.singles, "single bed"),
+    one(t.trundles, "trundle bed"),
+    one(t.bunks, "bunk bed"),
+    one(t.sofabeds, "hide-a-bed couch", "hide-a-bed couches"),
+  ].filter(Boolean).join(", ");
 }
 export const KINDS: RoomKind[] = ["room", "bath", "service", "stairs", "open"];
 export const KIND_LABEL: Record<RoomKind, string> = { room: "Room", bath: "Bathroom", service: "Hall / closet / service", stairs: "Stairs", open: "Open to below" };
