@@ -229,7 +229,7 @@
           "kind": "room",
           "points": [[13.5, 0], [29.3, 0], [29.3, 18.2], [24.5, 18.2], [24.5, 23.8], [13.5, 23.8]],
           "photos": ["img-suite-living-room"],
-          "notes": "Front suite with three bedrooms.",
+          "notes": "Front suite with two bedrooms.",
           "confirmed": false,
           "public": true,
           "sleeps": ""
@@ -265,12 +265,12 @@
           "public": true
         },
         {
-          "id": "suite-1-bed-c",
+          "id": "suite-2-bed",
           "name": "Bedroom",
           "kind": "room",
           "points": [[0, 15], [13.5, 15], [13.5, 23.8], [0, 23.8]],
           "photos": ["img-suite-bedroom"],
-          "notes": "Part of Suite 1.",
+          "notes": "Part of Suite 2.",
           "confirmed": false,
           "public": true
         },
@@ -280,7 +280,7 @@
           "kind": "room",
           "points": [[0, 23.8], [24.5, 23.8], [24.5, 39.1], [16, 39.1], [16, 46.4], [0, 46.4]],
           "photos": ["img-suite-kitchenette"],
-          "notes": "Middle suite.",
+          "notes": "Middle suite with one bedroom.",
           "confirmed": false,
           "public": true,
           "sleeps": ""
