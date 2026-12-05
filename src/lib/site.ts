@@ -122,6 +122,7 @@ export const NAV = [
   { href: "/pricing", label: "Pricing" },
   { href: "/availability", label: "Availability" },
   { href: "/gallery", label: "Gallery" },
+  { href: "/floor-plan", label: "Floor Plan" },
   { href: "/basecamp", label: "Basecamp" },
   { href: "/plan", label: "Planning Tools" },
 ];

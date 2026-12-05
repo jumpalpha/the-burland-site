@@ -89,7 +89,7 @@ section { padding: clamp(64px, 9vw, 120px) 0; }
 .nav .btn { margin-left: 8px; opacity: 1; padding: 10px 18px; }
 .nav .btn:hover { background: #a67a33; color: #fff; }
 .menu-btn { display: none; background: none; border: 0; color: inherit; padding: 8px; cursor: pointer; }
-@media (max-width: 1080px) {
+@media (max-width: 1160px) {
   .menu-btn { display: inline-flex; }
   /* Height is explicit because .site-header.solid has backdrop-filter, which makes the header (76px tall) the containing block for this fixed menu. */
   .nav { position: fixed; inset: 76px 0 auto 0; height: calc(100vh - 76px); height: calc(100dvh - 76px); background: var(--plaster); color: var(--ink); flex-direction: column; align-items: stretch; padding: 20px var(--gutter) 40px; gap: 2px; transform: translateY(-8px); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; overflow-y: auto; }
@@ -240,7 +240,7 @@ td.amt { font-weight: 600; white-space: nowrap; }
 
 .preview-banner { background: var(--rose); color: #fff; text-align: center; font-size: 0.78rem; height: 26px; line-height: 26px; position: fixed; inset: 0 0 auto 0; z-index: 60; }
 .has-preview .site-header { top: 26px; }
-@media (max-width: 1080px) { .has-preview .nav { inset: 102px 0 0 0; } }
+@media (max-width: 1160px) { .has-preview .nav { inset: 102px 0 0 0; } }
 
 /* Gallery */
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }

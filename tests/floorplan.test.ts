@@ -92,3 +92,23 @@ describe("kitchen counter", () => {
     expect(itemSize({ id: "k", type: "kitchen", x: 0, y: 0, rot: 90, w: 12, h: 2.5 })).toEqual({ w: 2.5, h: 12 });
   });
 });
+
+describe("snap all to grid", () => {
+  it("merges nearly-touching walls, snaps furniture, keeps shapes, and leaves gridded plans alone", async () => {
+    const { snapPlanToGrid, FLOOR_PLAN: base } = await import("../src/lib/floorplan");
+    const p = JSON.parse(JSON.stringify(base));
+    const up = p.levels.find((l: { id: string }) => l.id === "upper");
+    up.rooms[0].points[0] = [13.7, 0.2];
+    up.rooms.push({ id: "x-hall", name: "x", kind: "service", points: [[24.5, 17.7], [29.3, 17.7], [29.3, 79.6], [24.5, 79.6]], photos: [], notes: "", confirmed: false, public: true });
+    up.items = [{ id: "q", type: "queen", x: 25.3, y: 7.8, rot: 0 }];
+    const { plan, moved } = snapPlanToGrid(p);
+    const u = plan.levels.find((l: { id: string }) => l.id === "upper")!;
+    expect(u.rooms[0].points[0]).toEqual([13.5, 0]);
+    expect(u.rooms.find((r: { id: string }) => r.id === "x-hall")!.points).toEqual([[24.5, 18], [29.5, 18], [29.5, 80], [24.5, 80]]);
+    expect(u.items![0]).toMatchObject({ x: 25.5, y: 8 });
+    expect(moved).toBeGreaterThan(0);
+    // Already-gridded rooms (including walls only 6 in apart) are left exactly as they are.
+    const again = snapPlanToGrid(base).plan;
+    expect(again.levels.map((l) => l.rooms.map((r) => r.points))).toEqual(base.levels.map((l) => l.rooms.map((r) => r.points)));
+  });
+});

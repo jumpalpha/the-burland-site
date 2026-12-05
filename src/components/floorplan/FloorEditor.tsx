@@ -4,7 +4,7 @@ import { PlanSvg } from "./PlanSvg";
 import { FloorMap } from "./FloorMap";
 import { PHOTOS } from "@/lib/content";
 import {
-  FLOOR_PLAN, ITEM_SPECS, ITEM_TYPES, RESIZABLE, KINDS, KIND_LABEL, areaSqFt, bedSummary, bounds, itemSize, labelPoint, publicPlan, roomTotals, slug, snap, snapAxis, snapItem, snapShift, validatePlan, wallLines,
+  FLOOR_PLAN, ITEM_SPECS, ITEM_TYPES, RESIZABLE, KINDS, KIND_LABEL, areaSqFt, bedSummary, bounds, itemSize, labelPoint, publicPlan, roomTotals, slug, snap, snapAxis, snapItem, snapPlanToGrid, snapShift, validatePlan, wallLines,
   type FloorPlan, type Item, type ItemType, type Pt, type Room, type RoomKind,
 } from "@/lib/floorplan";
 
@@ -213,6 +213,13 @@ export function FloorEditor() {
     backup(plan); setBackups(readBackups());
     history.current.push(plan); setPlan(clone(FLOOR_PLAN)); setSel(null); setSiteChanged(false);
   };
+  const snapAll = () => {
+    const { plan: next, moved } = snapPlanToGrid(plan);
+    if (!moved) { flash("Everything is already on the grid."); return; }
+    backup(plan); setBackups(readBackups());
+    history.current.push(plan); setPlan(next); setVtx(null);
+    flash(`Snapped ${moved} corner${moved === 1 ? "" : "s"} and piece${moved === 1 ? "" : "s"} to the grid. Undo puts them back.`);
+  };
   const restore = (b: { at: string; plan: FloorPlan }) => {
     backup(plan); history.current.push(plan); setPlan(clone(b.plan)); setSel(null); setSelItem(null); setBackups(readBackups());
     flash("Restored your drawing from " + new Date(b.at).toLocaleString());
@@ -245,6 +252,7 @@ export function FloorEditor() {
           <label className="row small" style={{ gap: 6 }}><input type="checkbox" checked={snapOn} onChange={(e) => setSnapOn(e.target.checked)} /> Snap to walls &amp; grid</label>
           <label className="row small" style={{ gap: 6 }}><input type="checkbox" checked={gridOn} onChange={(e) => setGridOn(e.target.checked)} /> Show grid</label>
           <label className="row small" style={{ gap: 6 }}><input type="checkbox" checked={outlineMode} onChange={(e) => { setOutlineMode(e.target.checked); setSel(null); setVtx(null); }} /> Edit building outline</label>
+          <button className="btn btn-line btn-sm" onClick={snapAll} title="Every level: corners, walls and furniture onto the half-foot grid">Snap all to grid</button>
           <button className="btn btn-line btn-sm" onClick={() => setPreview(true)}>Preview public map</button>
         </div>
         <div className="row">
