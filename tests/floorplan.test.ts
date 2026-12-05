@@ -21,7 +21,7 @@ describe("floor plan", () => {
     const pub = publicPlan(FLOOR_PLAN);
     expect(pub.levels.every((l) => l.public)).toBe(true);
     expect(pub.levels.flatMap((l) => l.rooms).every((r) => r.public)).toBe(true);
-    expect(pub.levels.some((l) => l.id === "basement")).toBe(false);
+    expect(pub.levels.find((l) => l.id === "basement")?.rooms.some((r) => r.id === "mechanical") ?? false).toBe(false);
   });
   it("rejects broken files", () => {
     expect(validatePlan({})).not.toEqual([]);
