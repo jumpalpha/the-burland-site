@@ -39,6 +39,7 @@ export function OwnerTools() {
     <div>
       <div className="tabs no-print" role="tablist">
         {TABS.map(([k, l]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
+        <a className="tab-link" href={asset("/owner/floor-plan/")}>Floor plan editor &rarr;</a>
       </div>
       {tab === "quote" && <QuoteBuilder qs={qs} setQs={setQs} q={q} />}
       {tab === "replies" && <Replies qs={qs} q={q} />}
@@ -246,6 +247,7 @@ function Links() {
     { label: "Rental review page", url: asset("/rental-review.html") },
     { label: "Gmail", url: "https://mail.google.com/" },
     { label: "Public availability page", url: asset("/availability/") },
+    { label: "Floor plan editor", url: asset("/owner/floor-plan/") },
   ];
   return (
     <div className="grid" style={{ gap: 18 }}>
