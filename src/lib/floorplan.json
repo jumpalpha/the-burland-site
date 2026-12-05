@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-03",
+  "updated": "2026-12-05",
   "source": "Traced from AD-20 sheets (2020) and Joshua W. Carrell code plans G101-G102 (11/22/2023); upper level retraced from G102. Feet. Front (N. Bridge St.) at top.",
   "width": 51,
   "depth": 120,
@@ -8,14 +8,14 @@
     {
       "id": "basement",
       "name": "Lower level",
-      "public": false,
+      "public": true,
       "outline": [[0, 0], [51, 0], [51, 120], [25.5, 120], [25.5, 80], [0, 80]],
       "rooms": [
         {
           "id": "lower-west",
           "name": "Lower storage (west)",
           "kind": "service",
-          "points": [[0, 0], [25.5, 0], [25.5, 20], [22, 20], [22, 31], [25.5, 31], [25.5, 80], [0, 80]],
+          "points": [[0, 0], [25.5, 0], [25.5, 80], [0, 80]],
           "photos": [],
           "notes": "Storage on the 2023 code plans.",
           "confirmed": false,
@@ -23,12 +23,12 @@
         },
         {
           "id": "lower-east",
-          "name": "Lower storage (east)",
+          "name": "Game Room",
           "kind": "service",
           "points": [[25.5, 0], [51, 0], [51, 54], [25.5, 54]],
           "photos": [],
           "notes": "Storage on the 2023 code plans.",
-          "confirmed": false,
+          "confirmed": true,
           "public": false
         },
         {
@@ -55,25 +55,39 @@
           "id": "lower-stairs",
           "name": "Stairs",
           "kind": "stairs",
-          "points": [[22, 20], [25.5, 20], [25.5, 31], [22, 31]],
+          "points": [[25.5, 21], [29, 21], [29, 32], [25.5, 32]],
           "photos": [],
           "notes": "",
           "confirmed": false,
           "public": false
+        },
+        {
+          "id": "gaming-room-xbox",
+          "name": "Gaming Room (XBOX)",
+          "kind": "room",
+          "points": [[25.5, 0], [40, 0], [40, 21], [25.5, 21]],
+          "photos": [],
+          "notes": "",
+          "confirmed": true,
+          "public": false
         }
+      ],
+      "items": [
+        { "id": "sofabed-8", "type": "sofabed", "x": 34, "y": 18.5, "rot": 180 },
+        { "id": "sofabed-12", "type": "sofabed", "x": 27.5, "y": 10.5, "rot": 270 }
       ]
     },
     {
       "id": "main",
       "name": "Main level",
       "public": true,
-      "outline": [[0, 0], [51, 0], [51, 120], [25.5, 120], [25.5, 80], [0, 80]],
+      "outline": [[0, 0], [51, 0], [51, 119.5], [25.5, 119.5], [25.5, 80], [0, 80]],
       "rooms": [
         {
           "id": "ballroom",
           "name": "Ballroom",
           "kind": "room",
-          "points": [[25.5, 0], [51, 0], [51, 73], [25.5, 73]],
+          "points": [[25.5, 0], [51, 0], [51, 80], [25.5, 80], [25.5, 73], [31, 73], [31, 58.5], [25.5, 58.5]],
           "photos": ["img-ballroom-wide", "img-ballroom-chandeliers", "img-wood-stack-wall"],
           "capacity": "",
           "notes": "Two stories tall, with the balcony lounge overlooking it.",
@@ -95,7 +109,7 @@
           "id": "main-hall",
           "name": "Hall",
           "kind": "service",
-          "points": [[0, 50], [25.5, 50], [25.5, 56.5], [0, 56.5]],
+          "points": [[0, 50], [25.5, 50], [25.5, 57], [0, 57]],
           "photos": [],
           "notes": "",
           "confirmed": false,
@@ -105,7 +119,7 @@
           "id": "suite-main-a",
           "name": "Main-floor suite",
           "kind": "room",
-          "points": [[0, 56.5], [16.5, 56.5], [16.5, 68], [20.5, 68], [20.5, 80], [0, 80]],
+          "points": [[0, 57], [16, 57], [16, 65.5], [18.5, 68.5], [20.5, 68.5], [20.5, 80], [0, 80]],
           "photos": ["img-suite-living-room"],
           "sleeps": "",
           "notes": "",
@@ -116,76 +130,99 @@
           "id": "suite-main-a-bed",
           "name": "Bedroom",
           "kind": "room",
-          "points": [[16.5, 56.5], [25.5, 56.5], [25.5, 68], [16.5, 68]],
+          "points": [[16, 57], [25.5, 57], [25.5, 68.5], [18.5, 68.5], [16, 65.5]],
           "photos": ["img-suite-bedroom"],
           "notes": "Part of the main-floor suite.",
-          "confirmed": false,
+          "confirmed": true,
           "public": true
         },
         {
           "id": "suite-main-a-bath",
           "name": "Bath",
           "kind": "bath",
-          "points": [[20.5, 68], [25.5, 68], [25.5, 80], [20.5, 80]],
+          "points": [[20.5, 68.5], [25.5, 68.5], [25.5, 80], [20.5, 80]],
           "photos": [],
           "notes": "",
-          "confirmed": false,
-          "public": true
-        },
-        {
-          "id": "main-stairs",
-          "name": "Stairs",
-          "kind": "stairs",
-          "points": [[25.5, 73], [33, 73], [33, 80], [25.5, 80]],
-          "photos": [],
-          "notes": "",
-          "confirmed": false,
-          "public": true
-        },
-        {
-          "id": "main-back-hall",
-          "name": "Back hall",
-          "kind": "service",
-          "points": [[33, 73], [51, 73], [51, 80], [33, 80]],
-          "photos": [],
-          "notes": "",
-          "confirmed": false,
+          "confirmed": true,
           "public": true
         },
         {
           "id": "suite-rear",
           "name": "Rear suite",
           "kind": "room",
-          "points": [[31.5, 80], [51, 80], [51, 120], [25.5, 120], [25.5, 107], [37.5, 107], [37.5, 95.5], [25.5, 95.5], [25.5, 87], [31.5, 87]],
+          "points": [[32, 80], [51, 80], [51, 107.5], [37.5, 107.5], [37.5, 95.5], [26, 95.5], [26, 87], [32, 87]],
           "photos": ["img-suite-bedroom", "img-suite-kitchenette", "img-suite-bath"],
           "sleeps": "",
           "notes": "",
-          "confirmed": false,
+          "confirmed": true,
           "public": true
         },
         {
           "id": "suite-rear-bath",
           "name": "Bath",
           "kind": "bath",
-          "points": [[25.5, 80], [31.5, 80], [31.5, 87], [25.5, 87]],
+          "points": [[25.5, 80], [35.5, 80], [35.5, 87], [25.5, 87]],
           "photos": ["img-suite-bath"],
           "notes": "",
-          "confirmed": false,
+          "confirmed": true,
           "public": true
         },
         {
           "id": "suite-rear-bed",
           "name": "Bedroom",
           "kind": "room",
-          "points": [[25.5, 95.5], [37.5, 95.5], [37.5, 107], [25.5, 107]],
+          "points": [[25.5, 95.5], [37.5, 95.5], [37.5, 107.5], [25.5, 107.5]],
           "photos": ["img-suite-bedroom"],
           "notes": "Part of the rear suite.",
+          "confirmed": true,
+          "public": true
+        },
+        {
+          "id": "two-queen-beds",
+          "name": "Two Queen Beds",
+          "kind": "room",
+          "points": [[25.5, 107.5], [51, 107.5], [51, 119.5], [25.5, 119.5]],
+          "photos": [],
+          "notes": "",
+          "confirmed": true,
+          "public": true
+        },
+        {
+          "id": "suite-rear-bath-copy-copy",
+          "name": "Bath (copy) (copy)",
+          "kind": "bath",
+          "points": [[25.5, 65.5], [32, 65.5], [32, 73], [25.5, 73]],
+          "photos": ["img-suite-bath"],
+          "notes": "",
+          "confirmed": false,
+          "public": true
+        },
+        {
+          "id": "suite-rear-bath-copy-copy-copy",
+          "name": "Bath (copy) (copy) (copy)",
+          "kind": "bath",
+          "points": [[25.5, 58.5], [32, 58.5], [32, 65.5], [25.5, 65.5]],
+          "photos": ["img-suite-bath"],
+          "notes": "",
           "confirmed": false,
           "public": true
         }
       ],
       "items": [
-        { "id": "entrance-1", "type": "entrance", "x": 38.25, "y": -1, "rot": 0 }
+        { "id": "entrance-1", "type": "entrance", "x": 38.5, "y": -1, "rot": 0 },
+        { "id": "entrance-3", "type": "entrance", "x": 11, "y": 49.5, "rot": 180 },
+        { "id": "entrance-4", "type": "entrance", "x": 15.5, "y": 49.5, "rot": 180 },
+        { "id": "entrance-5", "type": "entrance", "x": 25.5, "y": 53, "rot": 90 },
+        { "id": "entrance-6", "type": "entrance", "x": 14, "y": 0, "rot": 0 },
+        { "id": "entrance-7", "type": "entrance", "x": 38.5, "y": 119.5, "rot": 0 },
+        { "id": "entrance-8", "type": "entrance", "x": 40.5, "y": 106.5, "rot": 0 },
+        { "id": "entrance-9", "type": "entrance", "x": 40, "y": 81, "rot": 0 },
+        { "id": "entrance-10", "type": "entrance", "x": 34.5, "y": 84, "rot": 90 },
+        { "id": "entrance-11", "type": "entrance", "x": 25.5, "y": 10, "rot": 90 },
+        { "id": "entrance-12", "type": "entrance", "x": 31, "y": 60.5, "rot": 90 },
+        { "id": "entrance-13", "type": "entrance", "x": 31, "y": 70.5, "rot": 90 },
+        { "id": "queen-6", "type": "queen", "x": 30.5, "y": 112, "rot": 0 },
+        { "id": "queen-7", "type": "queen", "x": 45.5, "y": 112, "rot": 0 }
       ]
     },
     {
@@ -196,7 +233,7 @@
       "rooms": [
         {
           "id": "ballroom-open",
-          "name": "Open to ballroom below",
+          "name": "Ballroom Overlook",
           "kind": "open",
           "points": [[25.5, 0], [51, 0], [51, 57.5], [25.5, 57.5]],
           "photos": [],
@@ -214,7 +251,23 @@
           "notes": "Overlooks the ballroom.",
           "confirmed": false,
           "public": true
+        },
+        {
+          "id": "stairway",
+          "name": "Stairway",
+          "kind": "room",
+          "points": [[25.5, 73], [51, 73], [51, 77], [25.5, 77]],
+          "photos": [],
+          "notes": "",
+          "confirmed": true,
+          "public": true
         }
+      ],
+      "items": [
+        { "id": "sofabed-9", "type": "sofabed", "x": 41.5, "y": 71.5, "rot": 180 },
+        { "id": "sofabed-10", "type": "sofabed", "x": 32, "y": 69, "rot": 270 },
+        { "id": "sofabed-11", "type": "sofabed", "x": 39, "y": 60.5, "rot": 0 },
+        { "id": "entrance-2", "type": "entrance", "x": 28.5, "y": 73, "rot": 0 }
       ]
     },
     {
@@ -229,14 +282,14 @@
           "kind": "room",
           "points": [[13.5, 0], [29.5, 0], [29.5, 18], [24.5, 18], [24.5, 24], [13.5, 24]],
           "photos": ["img-suite-living-room"],
-          "notes": "Front suite with two bedrooms.",
+          "notes": "Front suite with three bedrooms.",
           "confirmed": false,
           "public": true,
           "sleeps": ""
         },
         {
           "id": "suite-1-bed-a",
-          "name": "Bedroom",
+          "name": "Gone Fishin' Room (Fall 2027)",
           "kind": "room",
           "points": [[29.5, 0], [51, 0], [51, 18], [29.5, 18]],
           "photos": ["img-suite-two-beds"],
@@ -265,12 +318,12 @@
           "public": true
         },
         {
-          "id": "suite-2-bed",
+          "id": "suite-1-bed-c",
           "name": "Bedroom",
           "kind": "room",
           "points": [[0, 15], [13.5, 15], [13.5, 24], [0, 24]],
           "photos": ["img-suite-bedroom"],
-          "notes": "Part of Suite 2.",
+          "notes": "Part of Suite 1.",
           "confirmed": false,
           "public": true
         },
@@ -280,7 +333,7 @@
           "kind": "room",
           "points": [[0, 24], [24.5, 24], [24.5, 39], [16, 39], [16, 46.5], [0, 46.5]],
           "photos": ["img-suite-kitchenette"],
-          "notes": "Middle suite with one bedroom.",
+          "notes": "Middle suite.",
           "confirmed": false,
           "public": true,
           "sleeps": ""
@@ -371,12 +424,33 @@
           "id": "upper-ext-stairs",
           "name": "Outside stairs",
           "kind": "stairs",
-          "points": [[20.5, 80], [25, 80], [25, 109], [20.5, 109]],
+          "points": [[20, 80], [24.5, 80], [24.5, 109], [20, 109]],
           "photos": [],
           "notes": "Exit down to the back.",
           "confirmed": false,
           "public": true
         }
+      ],
+      "items": [
+        { "id": "entrance-accessible-1", "type": "entrance-accessible", "x": 40, "y": 18, "rot": 0 },
+        { "id": "entrance-accessible-2", "type": "entrance-accessible", "x": 40.5, "y": 9, "rot": 0 },
+        { "id": "entrance-accessible-3", "type": "entrance-accessible", "x": 40.5, "y": 47.5, "rot": 0 },
+        { "id": "entrance-accessible-4", "type": "entrance-accessible", "x": 24.5, "y": 72.5, "rot": 90 },
+        { "id": "entrance-accessible-5", "type": "entrance-accessible", "x": 24, "y": 29, "rot": 90 },
+        { "id": "entrance-accessible-6", "type": "entrance-accessible", "x": 27, "y": 18.5, "rot": 0 },
+        { "id": "entrance-accessible-7", "type": "entrance-accessible", "x": 29.5, "y": 61, "rot": 270 },
+        { "id": "queen-1", "type": "queen", "x": 4, "y": 19.5, "rot": 270 },
+        { "id": "queen-2", "type": "queen", "x": 3.5, "y": 5.5, "rot": 270 },
+        { "id": "sofabed-1", "type": "sofabed", "x": 15.5, "y": 7.5, "rot": 270 },
+        { "id": "queen-3", "type": "queen", "x": 25.5, "y": 8, "rot": 90 },
+        { "id": "sofabed-2", "type": "sofabed", "x": 2, "y": 29.5, "rot": 270 },
+        { "id": "sofabed-3", "type": "sofabed", "x": 11, "y": 44.5, "rot": 180 },
+        { "id": "queen-4", "type": "queen", "x": 8.5, "y": 50.5, "rot": 0 },
+        { "id": "queen-5", "type": "queen", "x": 5.5, "y": 63, "rot": 180 },
+        { "id": "sofabed-4", "type": "sofabed", "x": 1.5, "y": 74, "rot": 270 },
+        { "id": "sofabed-5", "type": "sofabed", "x": 11, "y": 69, "rot": 0 },
+        { "id": "sofabed-6", "type": "sofabed", "x": 37, "y": 71, "rot": 180 },
+        { "id": "sofabed-7", "type": "sofabed", "x": 48.5, "y": 63, "rot": 90 }
       ]
     }
   ]
