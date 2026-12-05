@@ -39,6 +39,8 @@ Off-season, October through April:
 - Holidays: $1,300 per night, 3-night minimum. Holiday nights: the night before Thanksgiving, Thanksgiving, Dec 24, Dec 25, Dec 31, Jan 1.
 - Hourly (any day of the week, off-season only, not on holiday dates): $200 first hour, $75 each additional hour. Weekend day rentals confirmed by owner 2026-11-11. Good for Christmas parties, company parties, and other daytime events.
 
+Special: April 2027 has no minimum stay, including weekends.
+
 Peak season, May through September (all peak stays: 2-night minimum):
 - Weeknights (Monday–Thursday): $1,200 per night.
 - Weekend nights (Friday–Sunday): $1,500 per night.
