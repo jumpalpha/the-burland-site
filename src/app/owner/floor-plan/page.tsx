@@ -12,7 +12,7 @@ export default function FloorPlanEditorPage() {
         <div className="container">
           <div className="eyebrow"><Link href="/owner">Owner toolkit</Link> · Floor plan</div>
           <h1 style={{ fontSize: "clamp(2rem,4vw,2.6rem)" }}>Floor plan editor</h1>
-          <p className="lede" style={{ marginBottom: 22 }}>Fix walls, names, sizes, and photos to match the building after the renovation. Changes stay in this browser until you publish them.</p>
+          <p className="lede" style={{ marginBottom: 22 }}>Fix walls, names, sizes, and photos to match the building after the renovation. Your work is kept in this browser as you go. Press Save &amp; publish to put it live on the website right away.</p>
           <FloorEditor />
         </div>
       </section>

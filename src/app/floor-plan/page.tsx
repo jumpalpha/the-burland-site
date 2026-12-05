@@ -1,5 +1,5 @@
 import { EditButton } from "@/components/floorplan/EditButton";
-import { FloorMap } from "@/components/floorplan/FloorMap";
+import { LiveFloorMap } from "@/components/floorplan/LiveFloorMap";
 import { FLOOR_PLAN, publicPlan } from "@/lib/floorplan";
 import { meta } from "@/lib/seo";
 
@@ -19,7 +19,7 @@ export default function FloorPlanPage() {
         </div>
         <h1 style={{ fontSize: "clamp(2rem,4vw,2.8rem)" }}>Find your way around The Burland</h1>
         <p className="lede" style={{ marginBottom: 28 }}>Every level of the building, room by room. Tap a room to see its size and photos.</p>
-        <FloorMap plan={publicPlan(FLOOR_PLAN)} />
+        <LiveFloorMap initial={publicPlan(FLOOR_PLAN)} />
       </div>
     </section>
   );
