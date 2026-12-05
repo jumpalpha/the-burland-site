@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 
 import { PlanSvg } from "./PlanSvg";
 import { FloorMap } from "./FloorMap";
 import { PHOTOS } from "@/lib/content";
+import { changePasscode, getLivePlan, rememberPasscode, savePlan, savedPasscode } from "@/lib/floorplanLive";
 import {
   FLOOR_PLAN, ITEM_SPECS, ITEM_TYPES, RESIZABLE, KINDS, KIND_LABEL, areaSqFt, bedSummary, bounds, itemSize, labelPoint, publicPlan, roomTotals, slug, snap, snapAxis, snapItem, snapPlanToGrid, snapShift, validatePlan, wallLines,
   type FloorPlan, type Item, type ItemType, type Pt, type Room, type RoomKind,
@@ -25,7 +26,7 @@ function readBackups(): { at: string; plan: FloorPlan }[] {
   try { return (JSON.parse(localStorage.getItem(BACKUPS_KEY) || "[]") as { at: string; plan: FloorPlan }[]).filter((b) => !validatePlan(b.plan).length); } catch { return []; }
 }
 // Fingerprint of the published plan, so a draft made against an older version isn't loaded over a newer one.
-const BASE = (() => { const t = JSON.stringify(FLOOR_PLAN); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h); })();
+const fingerprint = (p: FloorPlan) => { const t = JSON.stringify(p); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h); };
 const ROOM_PHOTOS = PHOTOS.filter((p) => p.group !== "Area" && p.group !== "Restoration");
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 
@@ -36,6 +37,8 @@ type Drag =
 
 export function FloorEditor() {
   const [plan, setPlan] = useState<FloorPlan>(() => clone(FLOOR_PLAN));
+  const [site, setSite] = useState<FloorPlan>(() => clone(FLOOR_PLAN));
+  const [publishing, setPublishing] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [levelId, setLevelId] = useState("main");
   const [sel, setSel] = useState<string | null>(null);
@@ -55,30 +58,40 @@ export function FloorEditor() {
   // Your drawing always wins: load the saved draft (even if the website changed since), back it up first,
   // and keep saving while editing. Nothing here ever deletes a drawing.
   useEffect(() => {
-    let ok = true;
-    try {
-      const d = localStorage.getItem(DRAFT_KEY);
-      if (d) {
-        const saved = JSON.parse(d);
-        const p = saved?.plan ?? saved;
-        backup(p);
-        if (!validatePlan(p).length) {
-          if (JSON.stringify(p) !== JSON.stringify(FLOOR_PLAN)) { setPlan(p); if (saved?.base !== BASE) setSiteChanged(true); }
-        } else ok = false; // unreadable draft: leave it untouched in storage (and in backups)
-      }
-    } catch { ok = false; }
-    setBackups(readBackups());
-    setLoaded(ok);
+    let alive = true;
+    (async () => {
+      const live = await getLivePlan();
+      if (!alive) return;
+      const current = live ?? FLOOR_PLAN;
+      setSite(clone(current));
+      let ok = true;
+      let usedDraft = false;
+      try {
+        const d = localStorage.getItem(DRAFT_KEY);
+        if (d) {
+          const saved = JSON.parse(d);
+          const p = saved?.plan ?? saved;
+          backup(p);
+          if (!validatePlan(p).length) {
+            if (JSON.stringify(p) !== JSON.stringify(current)) { setPlan(p); usedDraft = true; if (saved?.base !== fingerprint(current)) setSiteChanged(true); }
+          } else ok = false; // unreadable draft: leave it untouched in storage (and in backups)
+        }
+      } catch { ok = false; }
+      if (!usedDraft) setPlan(clone(current));
+      setBackups(readBackups());
+      setLoaded(ok);
+    })();
+    return () => { alive = false; };
   }, []);
   useEffect(() => {
     if (!loaded) return;
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ base: BASE, plan })); } catch {}
-  }, [plan, loaded]);
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ base: fingerprint(site), plan })); } catch {}
+  }, [plan, loaded, site]);
 
   const level = plan.levels.find((l) => l.id === levelId) ?? plan.levels[0];
   const room = level.rooms.find((r) => r.id === sel) ?? null;
   const item = (level.items ?? []).find((i) => i.id === selItem) ?? null;
-  const isDirty = JSON.stringify(plan) !== JSON.stringify(FLOOR_PLAN);
+  const isDirty = JSON.stringify(plan) !== JSON.stringify(site);
   const unconfirmed = plan.levels.reduce((n, l) => n + l.rooms.filter((r) => !r.confirmed).length, 0);
 
   const flash = (m: string) => { setMsg(m); window.setTimeout(() => setMsg(""), 2600); };
@@ -208,10 +221,37 @@ export function FloorEditor() {
     try { const p = JSON.parse(await f.text()); const errs = validatePlan(p); if (errs.length) { window.alert(errs.slice(0, 8).join("\n")); return; } backup(plan); setBackups(readBackups()); history.current.push(plan); setPlan(p); setSel(null); flash("File loaded."); }
     catch { window.alert("That file couldn't be read as JSON."); }
   };
+  const publish = async () => {
+    const errs = validatePlan(plan);
+    if (errs.length) { window.alert("Fix these first:\n" + errs.slice(0, 8).join("\n")); return; }
+    let pass = savedPasscode();
+    if (!pass) { pass = (window.prompt("Owner passcode") || "").trim(); if (!pass) return; }
+    setPublishing(true);
+    const out = { ...plan, updated: new Date().toISOString().slice(0, 10) };
+    try {
+      await savePlan(pass, out);
+      rememberPasscode(pass);
+      backup(plan); setBackups(readBackups());
+      setPlan(out); setSite(clone(out)); setSiteChanged(false);
+      flash("Saved. It's live on the website now.");
+    } catch (e) {
+      const m = (e as Error).message || "";
+      if (/match/i.test(m)) rememberPasscode("");
+      window.alert("Not published: " + (m || "couldn't reach the server. Your drawing is still saved in this browser."));
+    }
+    setPublishing(false);
+  };
+  const newPasscode = async () => {
+    const oldP = (window.prompt("Current passcode") || "").trim(); if (!oldP) return;
+    const newP = (window.prompt("New passcode (at least 8 characters)") || "").trim(); if (!newP) return;
+    if ((window.prompt("Type the new passcode again") || "").trim() !== newP) { window.alert("Those didn't match. Nothing changed."); return; }
+    try { await changePasscode(oldP, newP); rememberPasscode(newP); flash("Passcode changed."); }
+    catch (e) { window.alert("Not changed: " + ((e as Error).message || "couldn't reach the server.")); }
+  };
   const resetAll = () => {
     if (!window.confirm("Switch to what's on the website now? Your drawing is backed up in this browser, and you can bring it back with \"Restore my drawing\".")) return;
     backup(plan); setBackups(readBackups());
-    history.current.push(plan); setPlan(clone(FLOOR_PLAN)); setSel(null); setSiteChanged(false);
+    history.current.push(plan); setPlan(clone(site)); setSel(null); setSiteChanged(false);
   };
   const snapAll = () => {
     const { plan: next, moved } = snapPlanToGrid(plan);
@@ -241,7 +281,7 @@ export function FloorEditor() {
     <div className="fp-editor">
       {siteChanged && (
         <div className="panel" style={{ marginBottom: 16, borderColor: "var(--warn)" }}>
-          <p style={{ margin: "0 0 10px" }}><strong>You&apos;re on your drawing.</strong> The website&apos;s floor plan was updated after you started it, but nothing of yours was replaced. When you&apos;re done, download it and send it to Claude, who will combine it with the website changes.</p>
+          <p style={{ margin: "0 0 10px" }}><strong>You&apos;re on your drawing.</strong> The website&apos;s floor plan was updated after you started it, but nothing of yours was replaced. Save &amp; publish will replace the website version with yours, so check the other changes first (Preview public map, or Use website version to start from theirs).</p>
           <button className="btn btn-line btn-sm" onClick={() => setSiteChanged(false)}>Got it</button>
         </div>
       )}
@@ -256,10 +296,12 @@ export function FloorEditor() {
           <button className="btn btn-line btn-sm" onClick={() => setPreview(true)}>Preview public map</button>
         </div>
         <div className="row">
-          <button className="btn btn-brass btn-sm" onClick={download}>Download floorplan.json</button>
+          <button className="btn btn-brass btn-sm" onClick={publish} disabled={publishing || !isDirty}>{publishing ? "Publishing…" : "Save & publish"}</button>
+          <button className="btn btn-line btn-sm" onClick={download}>Download file</button>
           <button className="btn btn-line btn-sm" onClick={copy}>Copy</button>
           <label className="btn btn-line btn-sm" style={{ cursor: "pointer" }}>Load file<input type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importFile(f); e.target.value = ""; }} /></label>
           <button className="btn btn-line btn-sm" onClick={resetAll} disabled={!isDirty}>Use website version</button>
+          <button className="btn btn-line btn-sm" onClick={newPasscode}>Change passcode</button>
           {backups.length > 0 && (
             <select className="btn btn-line btn-sm" value="" onChange={(e) => { const b = backups[Number(e.target.value)]; if (b) restore(b); }} aria-label="Restore my drawing">
               <option value="">Restore my drawing…</option>
@@ -268,7 +310,7 @@ export function FloorEditor() {
           )}
         </div>
         <p className="small" style={{ margin: 0, color: "var(--ink-2)" }}>
-          {isDirty ? "Draft saved in this browser. Not on the website yet: download it and send it to Claude (or replace src/lib/floorplan.json)." : "Matches the website."}
+          {isDirty ? "Draft saved in this browser. Not on the website yet: press Save & publish." : "Matches the website."}
           {unconfirmed > 0 && <> · <span style={{ color: "var(--warn)" }}>● {unconfirmed} rooms not confirmed yet</span></>}
           {msg && <> · <strong>{msg}</strong></>}
         </p>
