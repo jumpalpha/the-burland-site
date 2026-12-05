@@ -3,10 +3,10 @@ import { useEffect, useState, type ReactNode } from "react";
 
 // SHA-256 of the lowercase owner passcode, so the word isn't in the page source.
 // This keeps casual visitors out; it is not real security, so nothing private belongs behind it.
-const PASS_HASH = "739cdfb47e6281a24e07a14285de27617d32947e9f11f55861469e3c969709ea";
-const KEY = "burland-owner-fp-ok";
+export const PASS_HASH = "739cdfb47e6281a24e07a14285de27617d32947e9f11f55861469e3c969709ea";
+export const OWNER_KEY = "burland-owner-fp-ok";
 
-async function sha256(s: string) {
+export async function sha256(s: string) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
@@ -18,13 +18,13 @@ export function OwnerGate({ children }: { children: ReactNode }) {
   const [err, setErr] = useState("");
 
   useEffect(() => {
-    try { setOk(localStorage.getItem(KEY) === PASS_HASH); } catch {}
+    try { setOk(localStorage.getItem(OWNER_KEY) === PASS_HASH); } catch {}
     setReady(true);
   }, []);
 
   const tryIt = async () => {
     if ((await sha256(pw.trim().toLowerCase())) === PASS_HASH) {
-      try { localStorage.setItem(KEY, PASS_HASH); } catch {}
+      try { localStorage.setItem(OWNER_KEY, PASS_HASH); } catch {}
       setOk(true);
     } else setErr("That passcode didn't match.");
   };
