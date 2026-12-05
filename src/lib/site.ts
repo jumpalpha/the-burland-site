@@ -65,6 +65,8 @@ export const RATES = {
   peak: { weeknight: 1200, weekend: 1500 },
   hourly: { first: 200, additional: 75 },
   minNights: { offWeekend: 2, offHoliday: 3, peak: 2 },
+  // Nights in these date ranges (inclusive) have no minimum stay. Owner, 2026-12-04: no minimum in April 2027.
+  noMinimum: [{ from: "2027-04-01", to: "2027-04-30", label: "April 2027" }],
   peakMonths: [5, 6, 7, 8, 9],
   maxNights: 14,
 };
