@@ -19,6 +19,12 @@ describe("published pricing page examples (peak season)", () => {
     expect(total(addDays(PEAK_MON, 3), 4)).toBe(5700));
 });
 
+describe("no minimum in April 2027", () => {
+  it("one Friday night in April 2027 is allowed", () => expect(quote({ mode: "overnight", start: "2027-04-09", end: "2027-04-10" }).ok).toBe(true));
+  it("one Friday night in April 2028 still needs 2 nights", () => expect(quote({ mode: "overnight", start: "2028-04-07", end: "2028-04-08" }).ok).toBe(false));
+  it("one Friday night in March 2027 still needs 2 nights", () => expect(quote({ mode: "overnight", start: "2027-03-26", end: "2027-03-27" }).ok).toBe(false));
+});
+
 describe("rules", () => {
   it("off-season weeknight $800, weekend $1,000", () => {
     expect(nightInfo(OFF_MON).rate).toBe(800);

@@ -48,6 +48,7 @@ export default function Pricing() {
               </table>
             </div>
             <p className="small muted" style={{ marginTop: 12 }}>Winter is our best-kept secret: cozy weekends, snowmobiling in Island Park, and the lowest rates of the year.</p>
+            <p className="small" style={{ marginTop: 8 }}><strong>April 2027 special:</strong> no minimum stay. Book a single night any day of the week.</p>
           </div>
           <div className="card">
             <span className="chip">May to September</span>

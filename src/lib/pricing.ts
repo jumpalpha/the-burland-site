@@ -60,9 +60,12 @@ export function nightInfo(d: ISODate, extraHolidays: ISODate[] = []): Night {
   return { date: d, season, kind, rate: RATES.off[kind] };
 }
 
+export const noMinimumNight = (d: ISODate) => RATES.noMinimum.some((r) => d >= r.from && d <= r.to);
+
 export function minNightsFor(nights: Night[]): number {
   let min = 1;
   for (const n of nights) {
+    if (noMinimumNight(n.date)) continue;
     if (n.season === "peak") min = Math.max(min, RATES.minNights.peak);
     else if (n.kind === "holiday") min = Math.max(min, RATES.minNights.offHoliday);
     else if (n.kind === "weekend") min = Math.max(min, RATES.minNights.offWeekend);
