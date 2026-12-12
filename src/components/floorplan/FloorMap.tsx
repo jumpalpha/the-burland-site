@@ -3,9 +3,11 @@ import { useState } from "react";
 import { Picture } from "@/components/Picture";
 import { PlanSvg } from "./PlanSvg";
 import { areaSqFt, bedSummary, roomTotals, type FloorPlan } from "@/lib/floorplan";
+import { RoomInventory } from "@/components/inventory/RoomInventory";
+import type { Inventory } from "@/lib/inventory";
 
 /** Public floor map: a tab per level, tap a room to see its card. */
-export function FloorMap({ plan }: { plan: FloorPlan }) {
+export function FloorMap({ plan, inventory }: { plan: FloorPlan; inventory?: Inventory }) {
   const [levelId, setLevelId] = useState(plan.levels.find((l) => l.id === "main")?.id ?? plan.levels[0]?.id);
   const [sel, setSel] = useState<string | null>(null);
   const level = plan.levels.find((l) => l.id === levelId) ?? plan.levels[0];
@@ -49,6 +51,7 @@ export function FloorMap({ plan }: { plan: FloorPlan }) {
                   {room.photos.map((p) => <Picture key={p} src={p} sizes="(max-width: 900px) 50vw, 180px" />)}
                 </div>
               )}
+              {inventory && <RoomInventory key={room.id} inventory={inventory} roomId={room.id} />}
               <button className="btn btn-line btn-sm" style={{ marginTop: 14 }} onClick={() => setSel(null)}>Back to all rooms</button>
             </div>
           ) : (
