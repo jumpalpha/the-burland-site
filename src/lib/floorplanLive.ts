@@ -8,7 +8,7 @@ const SB_URL = "https://vvjgriwldvnqnlgzvnvs.supabase.co";
 const SB_KEY = "sb_publishable_wns9aERfjHvFgMla8vB6Lw_shmufhsx";
 export const OWNER_PASS_KEY = "burland-owner-fp-pass";
 
-async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+export async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
     method: "POST",
     headers: { apikey: SB_KEY, "Content-Type": "application/json" },

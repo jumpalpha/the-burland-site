@@ -1,6 +1,7 @@
 import { EditButton } from "@/components/floorplan/EditButton";
 import { LiveFloorMap } from "@/components/floorplan/LiveFloorMap";
 import { FLOOR_PLAN, publicPlan } from "@/lib/floorplan";
+import { INVENTORY, publicInventory } from "@/lib/inventory";
 import { meta } from "@/lib/seo";
 
 export const metadata = meta({
@@ -18,8 +19,8 @@ export default function FloorPlanPage() {
           <EditButton />
         </div>
         <h1 style={{ fontSize: "clamp(2rem,4vw,2.8rem)" }}>Find your way around The Burland</h1>
-        <p className="lede" style={{ marginBottom: 28 }}>Every level of the building, room by room. Tap a room to see its size and photos.</p>
-        <LiveFloorMap initial={publicPlan(FLOOR_PLAN)} />
+        <p className="lede" style={{ marginBottom: 28 }}>Every level of the building, room by room. Tap a room to see its size, photos, and where to find things in its kitchen.</p>
+        <LiveFloorMap initial={publicPlan(FLOOR_PLAN)} inventory={publicInventory(INVENTORY)} />
       </div>
     </section>
   );
