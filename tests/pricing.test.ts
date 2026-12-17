@@ -21,8 +21,9 @@ describe("published pricing page examples (peak season)", () => {
 
 describe("no minimum in April 2027", () => {
   it("one Friday night in April 2027 is allowed", () => expect(quote({ mode: "overnight", start: "2027-04-09", end: "2027-04-10" }).ok).toBe(true));
-  it("one Friday night in April 2028 still needs 2 nights", () => expect(quote({ mode: "overnight", start: "2028-04-07", end: "2028-04-08" }).ok).toBe(false));
-  it("one Friday night in March 2027 still needs 2 nights", () => expect(quote({ mode: "overnight", start: "2027-03-26", end: "2027-03-27" }).ok).toBe(false));
+  // Since Dec 2026 off-season weekends have no minimum at all, so single Fridays outside April are fine too.
+  it("one Friday night in April 2028 is fine (off-season weekend, no minimum)", () => expect(quote({ mode: "overnight", start: "2028-04-07", end: "2028-04-08" }).ok).toBe(true));
+  it("one Friday night in March 2027 is fine (off-season weekend, no minimum)", () => expect(quote({ mode: "overnight", start: "2027-03-26", end: "2027-03-27" }).ok).toBe(true));
 });
 
 describe("rules", () => {
@@ -32,10 +33,9 @@ describe("rules", () => {
   });
   it("Sunday night is a weekend night", () => expect(nightInfo("2027-01-17").kind).toBe("weekend"));
   it("one off-season weeknight has no minimum", () => expect(quote({ mode: "overnight", start: OFF_MON, end: addDays(OFF_MON, 1) }).ok).toBe(true));
-  it("one off-season Friday night breaks the 2-night minimum", () => {
-    const q = quote({ mode: "overnight", start: addDays(OFF_MON, 4), end: addDays(OFF_MON, 5) });
-    expect(q.ok).toBe(false);
-    expect(q.problems[0]).toMatch(/2-night/);
+  it("one off-season Friday or Saturday night has no minimum (owner, Dec 2026)", () => {
+    expect(quote({ mode: "overnight", start: addDays(OFF_MON, 4), end: addDays(OFF_MON, 5) }).ok).toBe(true);
+    expect(quote({ mode: "overnight", start: "2027-01-09", end: "2027-01-10" }).problems).toEqual([]);
   });
   it("one peak weeknight breaks the 2-night minimum", () => expect(quote({ mode: "overnight", start: PEAK_MON, end: addDays(PEAK_MON, 1) }).ok).toBe(false));
   it("holiday nights cost $1,300 with a 3-night minimum", () => {

@@ -100,7 +100,7 @@ export function quote(q: QuoteInput, today?: ISODate): Quote {
           ? "Peak season (May through September) stays"
           : nights.some((x) => x.kind === "holiday")
             ? "Holiday stays"
-            : "Off-season weekend stays (Friday through Sunday nights)";
+            : "Off-season weekend stays (Friday through Sunday nights)"; // only if offWeekend is raised above 1 again
         problems.push(`${why} have a ${min}-night minimum.`);
       }
       const groups = new Map<string, { count: number; rate: number }>();

@@ -41,7 +41,7 @@ export default function Pricing() {
                 <thead><tr><th>Stay</th><th>Rate</th><th>Minimum</th></tr></thead>
                 <tbody>
                   <tr><td>Monday to Thursday nights</td><td className="amt">{fmtUSD(RATES.off.weeknight)} / night</td><td>None</td></tr>
-                  <tr><td>Friday to Sunday nights</td><td className="amt">{fmtUSD(RATES.off.weekend)} / night</td><td>2 nights</td></tr>
+                  <tr><td>Friday to Sunday nights</td><td className="amt">{fmtUSD(RATES.off.weekend)} / night</td><td>None</td></tr>
                   <tr><td>Holidays</td><td className="amt">{fmtUSD(RATES.off.holiday)} / night</td><td>3 nights</td></tr>
                   <tr><td>Hourly, any day (except holidays)</td><td className="amt">{fmtUSD(RATES.hourly.first)} first hour, then {fmtUSD(RATES.hourly.additional)} / hour</td><td>None</td></tr>
                 </tbody>
