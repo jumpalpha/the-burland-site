@@ -46,10 +46,11 @@ describe("rules", () => {
     expect(quote({ mode: "overnight", start: PEAK_MON, end: addDays(PEAK_MON, 1), busy: [addDays(PEAK_MON, -1), addDays(PEAK_MON, 1)] }, "2027-01-01").ok).toBe(true));
   it("one peak night next to only one booking still needs 2 nights", () =>
     expect(quote({ mode: "overnight", start: PEAK_MON, end: addDays(PEAK_MON, 1), busy: [addDays(PEAK_MON, -1)] }, "2027-01-01").ok).toBe(false));
-  it("holiday nights cost $1,300 with a 3-night minimum", () => {
+  it("holiday nights cost $1,300 with a 2-night minimum", () => {
     const q = quote({ mode: "overnight", start: "2027-12-24", end: "2027-12-26" });
     expect(q.total).toBe(2600);
-    expect(q.problems[0]).toMatch(/3-night/);
+    expect(q.ok).toBe(true);
+    expect(quote({ mode: "overnight", start: "2027-12-24", end: "2027-12-25" }).problems[0]).toMatch(/2-night/);
   });
   it("Thanksgiving is the 4th Thursday of November", () => {
     expect(nthWeekday(2026, 11, 4, 4)).toBe("2026-11-26");
