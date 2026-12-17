@@ -77,10 +77,11 @@ export function BookingPlanner() {
         whiteTablecloths: Number(d.tablecloths) || 0,
         alcohol: d.alcohol === "Yes",
         extraHolidays: [...avail.holidays],
+        busy: [...avail.busy],
       },
       today,
     );
-  }, [mode, start, end, hours, d.decor, d.tablecloths, d.alcohol, avail.holidays, today]);
+  }, [mode, start, end, hours, d.decor, d.tablecloths, d.alcohol, avail.holidays, avail.busy, today]);
 
   const go = (s: Step) => { setStep(s); topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const datesOk = !!q && q.problems.length === 0;

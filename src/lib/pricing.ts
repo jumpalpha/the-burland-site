@@ -16,6 +16,7 @@ export interface QuoteInput {
   whiteTablecloths?: number;
   alcohol?: boolean;
   extraHolidays?: ISODate[]; // nights the calendar marks as holiday rate
+  busy?: ISODate[]; // booked nights, for the gap-night rule
   adjustments?: LineItem[]; // owner-only discounts or extras
 }
 export interface Quote {
@@ -63,11 +64,11 @@ export function nightInfo(d: ISODate, extraHolidays: ISODate[] = []): Night {
 
 export const noMinimumNight = (d: ISODate) => RATES.noMinimum.some((r) => d >= r.from && d <= r.to);
 
-export function minNightsFor(nights: Night[]): number {
+export function minNightsFor(nights: Night[], waivePeak = false): number {
   let min = 1;
   for (const n of nights) {
     if (noMinimumNight(n.date)) continue;
-    if (n.season === "peak") min = Math.max(min, RATES.minNights.peak);
+    if (n.season === "peak") { if (!waivePeak) min = Math.max(min, RATES.minNights.peak); }
     else if (n.kind === "holiday") min = Math.max(min, RATES.minNights.offHoliday);
     else if (n.kind === "weekend") min = Math.max(min, RATES.minNights.offWeekend);
   }
@@ -94,7 +95,11 @@ export function quote(q: QuoteInput, today?: ISODate): Quote {
     else if (n > RATES.maxNights) problems.push(`Stays are limited to ${RATES.maxNights} nights online. Call us for longer stays.`);
     else {
       nights = nightsBetween(q.start, end).map((d) => nightInfo(d, q.extraHolidays));
-      const min = minNightsFor(nights);
+      // Peak minimum is waived close to arrival, or when the stay exactly fills a gap between bookings.
+      const busy = new Set(q.busy ?? []);
+      const lastMinute = !!today && diffDays(today, q.start) <= RATES.peakLastMinuteDays;
+      const gapFill = busy.has(addDays(q.start, -1)) && busy.has(end);
+      const min = minNightsFor(nights, lastMinute || gapFill);
       if (n < min) {
         const why = nights.some((x) => x.season === "peak")
           ? "Peak season (May through September) stays"
