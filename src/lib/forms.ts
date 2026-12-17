@@ -22,7 +22,7 @@ export type SendResult = {
   mailto?: string; // a ready-to-send email with everything the visitor typed
 };
 
-const TIMEOUT_MS = 20000;
+const TIMEOUT_MS = 30000;
 const SB_URL = "https://vvjgriwldvnqnlgzvnvs.supabase.co";
 const SB_KEY = "sb_publishable_wns9aERfjHvFgMla8vB6Lw_shmufhsx";
 
