@@ -68,10 +68,18 @@ describe("rules", () => {
     expect(q.balanceDue).toBe("2027-03-09");
     expect(q.depositRefund).toBe(750);
   });
-  it("arrival within 90 days drops the balance date and adds a note", () => {
+  it("arrival within 90 days: the full rental is due at signing", () => {
     const q = quote({ mode: "overnight", start: "2026-12-01", end: "2026-12-02" }, "2026-11-08");
+    expect(q.payInFull).toBe(true);
+    expect(q.dueAtBooking).toBe(q.total);
+    expect(q.balance).toBe(0);
     expect(q.balanceDue).toBeNull();
-    expect(q.notes.join(" ")).toMatch(/full balance/);
+    expect(q.notes.join(" ")).toMatch(/full rental is due when you sign/);
+  });
+  it("arrival exactly 91 days out still splits 50/50", () => {
+    const q = quote({ mode: "overnight", start: "2027-02-07", end: "2027-02-08" }, "2026-11-08");
+    expect(q.payInFull).toBe(false);
+    expect(q.dueAtBooking).toBe(Math.round(q.total / 2));
   });
 });
 

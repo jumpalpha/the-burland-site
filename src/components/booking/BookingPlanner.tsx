@@ -307,7 +307,7 @@ export function BookingPlanner() {
               <ol className="prose" style={{ paddingLeft: 20 }}>
                 <li>We check the calendar and reply personally, usually within one business day.</li>
                 <li>We email a short rental details form, then your agreement through SignNow.</li>
-                <li>Your date is reserved once you sign and pay {fmtUSD(q.dueAtBooking)} (50%).</li>
+                <li>Your date is reserved once you sign and pay {fmtUSD(q.dueAtBooking)} ({q.payInFull ? "the full rental, since you arrive in under 90 days" : "50%"}).</li>
                 {q.balanceDue && <li>The balance of {fmtUSD(q.balance)} is due by {fmtDate(q.balanceDue)}.</li>}
                 <li>Check in from 3:00 p.m. on {fmtDate(start, { weekday: true })}{mode === "overnight" && end ? `, check out by 11:00 a.m. on ${fmtDate(end, { weekday: true })}` : ""}.</li>
               </ol>

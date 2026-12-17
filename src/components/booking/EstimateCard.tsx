@@ -24,8 +24,8 @@ export function EstimateCard({ q, start, end, title = "Your estimate", children 
           </div>
           <div className="total"><span>Total</span><span>{fmtUSD(q.total)}</span></div>
           <div className="pay">
-            <div><span>Due at booking (50%)</span><strong>{fmtUSD(q.dueAtBooking)}</strong></div>
-            <div><span>Balance{q.balanceDue ? ` due ${fmtDate(q.balanceDue)}` : ""}</span><strong>{fmtUSD(q.balance)}</strong></div>
+            <div><span>{q.payInFull ? "Due at signing (full rental, under 90 days away)" : "Due at signing (50%)"}</span><strong>{fmtUSD(q.dueAtBooking)}</strong></div>
+            {!q.payInFull && <div><span>Balance{q.balanceDue ? ` due ${fmtDate(q.balanceDue)}` : ""}</span><strong>{fmtUSD(q.balance)}</strong></div>}
             <div><span>Refundable security deposit</span><strong>{fmtUSD(POLICY.securityDeposit)}</strong></div>
             <div className="small"><span>You get {fmtUSD(POLICY.securityDeposit - POLICY.cleaningFee)} back after a {fmtUSD(POLICY.cleaningFee)} cleaning fee if there&apos;s no damage.{q.nights.length === 0 ? ` ${HOURLY_CLEANING_NOTE}` : ""}</span></div>
           </div>

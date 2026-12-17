@@ -26,6 +26,7 @@ export interface Quote {
   lines: LineItem[];
   total: number;
   dueAtBooking: number;
+  payInFull: boolean; // arrival within 90 days: the whole rental is due at signing
   balance: number;
   balanceDue: ISODate | null;
   securityDeposit: number;
@@ -129,10 +130,13 @@ export function quote(q: QuoteInput, today?: ISODate): Quote {
   for (const a of q.adjustments ?? []) if (a.amount) lines.push(a);
 
   const total = Math.max(0, lines.reduce((s, l) => s + l.amount, 0));
-  const dueAtBooking = Math.round(total * POLICY.bookingPercent);
+  // Policy: 50% at signing and the rest 90 days before arrival. If arrival is already within 90 days,
+  // the whole rental is due at signing (same rule the rental agreement script uses).
   let balanceDue: ISODate | null = addDays(q.start, -POLICY.balanceDaysBefore);
-  if (today && balanceDue <= today) {
-    notes.push(`Your arrival is less than ${POLICY.balanceDaysBefore} days away, so the full balance may be due when you sign. The owner will confirm.`);
+  const payInFull = !!today && balanceDue <= today;
+  const dueAtBooking = payInFull ? total : Math.round(total * POLICY.bookingPercent);
+  if (payInFull) {
+    notes.push(`Your arrival is less than ${POLICY.balanceDaysBefore} days away, so the full rental is due when you sign.`);
     balanceDue = null;
   }
   return {
@@ -143,6 +147,7 @@ export function quote(q: QuoteInput, today?: ISODate): Quote {
     lines,
     total,
     dueAtBooking,
+    payInFull,
     balance: total - dueAtBooking,
     balanceDue,
     securityDeposit: POLICY.securityDeposit,
@@ -156,8 +161,10 @@ export function quoteText(q: Quote, o: { start: ISODate; end?: ISODate; name?: s
     `Estimate for ${o.name ? o.name + ", " : ""}${o.start}${o.end && o.end !== o.start ? " to " + o.end : ""}`,
     ...rows,
     `Estimated total: $${q.total.toLocaleString("en-US")}`,
-    `Due at booking (50%): $${q.dueAtBooking.toLocaleString("en-US")}`,
-    q.balanceDue ? `Balance $${q.balance.toLocaleString("en-US")} due by ${q.balanceDue}` : `Balance: $${q.balance.toLocaleString("en-US")}`,
+    q.payInFull
+      ? `Due at signing (full rental, arrival within 90 days): $${q.dueAtBooking.toLocaleString("en-US")}`
+      : `Due at signing (50%): $${q.dueAtBooking.toLocaleString("en-US")}`,
+    ...(q.payInFull ? [] : [q.balanceDue ? `Balance $${q.balance.toLocaleString("en-US")} due by ${q.balanceDue}` : `Balance: $${q.balance.toLocaleString("en-US")}`]),
     `Refundable security deposit: $${q.securityDeposit.toLocaleString("en-US")} ($${q.depositRefund.toLocaleString("en-US")} back after the $${POLICY.cleaningFee} cleaning fee if there's no damage)`,
     ...(q.nights.length === 0 ? [HOURLY_CLEANING_NOTE] : []),
     ...q.notes,
