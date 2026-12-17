@@ -204,6 +204,17 @@ export function BookingPlanner() {
                 </label>
               )}
               {mode === "hourly" && start && !hourlyAllowed(start) && <p className="notice warn small">That date isn&apos;t available by the hour. Hourly rentals run October through April, except holidays. Try another date, or switch to an overnight stay.</p>}
+              {/* Why "Next" is greyed out, right beside it. The same notes also show in the estimate card,
+                  but on phones that's below the fold, so people thought the button was broken (Dec 2026). */}
+              {!datesOk && !(mode === "hourly" && start && !hourlyAllowed(start)) && (
+                <p className="notice warn small" role="status" style={{ margin: 0 }}>
+                  {q?.problems.length
+                    ? <>{q.problems.join(" ")} Pick a different check-out date, or call or text {SITE.phone}.</>
+                    : start && mode === "overnight"
+                      ? "Now tap your check-out date on the calendar."
+                      : "Tap your arrival date on the calendar to get started."}
+                </p>
+              )}
               <div className="row" style={{ justifyContent: "space-between" }}>
                 <button type="button" className="btn btn-line btn-sm" onClick={() => { setStart(null); setEnd(null); }}>Clear dates</button>
                 <button type="button" className="btn btn-dark" disabled={!datesOk} onClick={() => go(1)}>Next: event details</button>
