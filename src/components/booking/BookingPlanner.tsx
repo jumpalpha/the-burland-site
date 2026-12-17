@@ -6,7 +6,8 @@ import { EstimateCard } from "./EstimateCard";
 import { addDays, diffDays, fmtDate, icsFile, isISO, todayLocal, type ISODate } from "@/lib/dates";
 import { hourlyAllowed, quote, quoteText, type DecorKey } from "@/lib/pricing";
 import { loadAvailability, type Availability } from "@/lib/availability";
-import { submitForm, validEmail } from "@/lib/forms";
+import { failMessage, submitForm, validEmail } from "@/lib/forms";
+import { FormFail } from "../FormFail";
 import { ADDONS, EVENT_TYPES, FOUND_US, SITE, SPACES, fmtUSD } from "@/lib/site";
 
 type Step = 0 | 1 | 2 | 3;
@@ -39,7 +40,7 @@ export function BookingPlanner() {
   const [d, setD] = useState<Details>(emptyDetails);
   const [c, setC] = useState<Contact>(emptyContact);
   const [avail, setAvail] = useState<Availability>({ live: false, busy: new Set(), holidays: new Set() });
-  const [status, setStatus] = useState<{ kind: "" | "sending" | "err"; msg: string }>({ kind: "", msg: "" });
+  const [status, setStatus] = useState<{ kind: "" | "sending" | "err"; msg: string; mailto?: string }>({ kind: "", msg: "" });
   const [agree, setAgree] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -129,7 +130,7 @@ export function BookingPlanner() {
         site_visit_requested: d.tour ? "Yes" : undefined,
         source: "Website booking planner",
       });
-      if (!r.ok) throw new Error("bad");
+      if (!r.ok) return setStatus({ kind: "err", msg: failMessage(r), mailto: r.mailto });
       setStatus({ kind: "", msg: "" });
       go(3);
     } catch {
@@ -323,7 +324,9 @@ export function BookingPlanner() {
         </div>
       )}
 
-      {step === 2 && status.msg && <p className={"notice " + (status.kind === "err" ? "err" : "")} role="status" style={{ marginTop: 24, marginBottom: 0 }}>{status.msg}</p>}
+      {step === 2 && status.msg && (status.mailto
+        ? <div style={{ marginTop: 24 }}><FormFail msg={status.msg} mailto={status.mailto} /></div>
+        : <p className={"notice " + (status.kind === "err" ? "err" : "")} role="status" style={{ marginTop: 24, marginBottom: 0 }}>{status.msg}</p>)}
       {step === 2 && (
         <div className="row no-print" style={{ justifyContent: "space-between", marginTop: 24 }}>
           <button type="button" className="btn btn-line btn-sm" onClick={() => go(1)}>Back</button>

@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { submitForm, validEmail } from "@/lib/forms";
+import { failMessage, submitForm, validEmail } from "@/lib/forms";
+import { FormFail } from "./FormFail";
 import { SITE } from "@/lib/site";
 
 const OPTIONS = ["Family Reunion Planning Guide", "Wedding Planning Guide", "Both guides"];
@@ -11,6 +12,7 @@ export function GuideForm() {
   const [email, setEmail] = useState("");
   const [pick, setPick] = useState(OPTIONS[0]);
   const [msg, setMsg] = useState("");
+  const [mailto, setMailto] = useState("");
   const [done, setDone] = useState<string | null>(null);
 
   async function onSubmit(e: React.FormEvent) {
@@ -19,7 +21,8 @@ export function GuideForm() {
     setMsg("Sending...");
     try {
       const r = await submitForm("guide", t0.current, { email: email.trim(), guide_requested: pick });
-      if (!r.ok) throw new Error();
+      if (!r.ok) { setMailto(r.mailto || ""); return setMsg(failMessage(r)); }
+      setMailto("");
       setMsg("Thank you. Your guide is ready below.");
       setDone(pick);
     } catch {
@@ -35,7 +38,7 @@ export function GuideForm() {
         <label className="field"><span>Email address</span><input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <div className="choice">{OPTIONS.map((o) => <label key={o}><input type="radio" name="g" checked={pick === o} onChange={() => setPick(o)} /><span>{o}</span></label>)}</div>
         <button className="btn btn-brass" type="submit">Send my guide</button>
-        {msg && <p className="notice small" role="status">{msg}</p>}
+        {msg && (mailto ? <FormFail msg={msg} mailto={mailto} /> : <p className="notice small" role="status">{msg}</p>)}
       </form>
       {done && (
         <div className="row" style={{ marginTop: 18 }}>

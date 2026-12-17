@@ -47,7 +47,7 @@ export default function HowToBook() {
           <h2>Your rental details</h2>
           <p className="lede">Already confirmed your date with us? Fill this out once and we&apos;ll put it straight into your rental agreement, then send it to you through SignNow to sign.</p>
           <p className="muted">Haven&apos;t picked a date yet? <Link href="/book">Start with step 1</Link>. Your date is not reserved until the agreement is signed and the payment due at signing is received.</p>
-          <RentalForm />
+          <RentalForm gate />
         </div>
       </section>
     </>

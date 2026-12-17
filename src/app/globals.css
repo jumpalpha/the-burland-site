@@ -513,3 +513,11 @@ td.amt { font-weight: 600; white-space: nowrap; }
   .inv-labels { grid-template-columns: 1fr 1fr; gap: 8px; }
   .inv-label-room { break-after: page; }
 }
+
+/* Forms on phones: the floating "Call / Text · Check dates" bar and chat bubble covered the submit
+   button and error messages (Dec 2026). Hide them on any page with a booking or contact form. */
+@media (max-width: 720px) {
+  body:has(form.form) .sticky-cta, body:has(form.form) .chat { display: none; }
+  body:has(form.form) { padding-bottom: 0; }
+}
+.fail-actions { display: flex; flex-wrap: wrap; gap: 8px; }

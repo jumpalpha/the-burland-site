@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { submitForm, validEmail } from "@/lib/forms";
+import { failMessage, submitForm, validEmail } from "@/lib/forms";
+import { FormFail } from "./FormFail";
 import { EVENT_TYPES, FOUND_US, SITE } from "@/lib/site";
 
 // Questions and tour requests. Sends a regular inquiry to the existing Apps Script.
 export function ContactForm() {
   const t0 = useRef(Date.now());
   const [tour, setTour] = useState(false);
-  const [status, setStatus] = useState<{ kind: "" | "ok" | "err" | "sending"; msg: string }>({ kind: "", msg: "" });
+  const [status, setStatus] = useState<{ kind: "" | "ok" | "err" | "sending"; msg: string; mailto?: string }>({ kind: "", msg: "" });
   useEffect(() => { if (new URLSearchParams(location.search).get("tour")) setTour(true); }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -30,7 +31,7 @@ export function ContactForm() {
         source: tour ? "Website tour request" : "Website contact form",
         _gotcha: g("_gotcha") || undefined,
       });
-      if (!r.ok) throw new Error();
+      if (!r.ok) return setStatus({ kind: "err", msg: failMessage(r), mailto: r.mailto });
       setStatus({ kind: "ok", msg: tour ? "Thanks! We'll reach out personally to set up your visit, usually within one business day." : "Thanks! We'll reply personally, usually within one business day." });
       e.currentTarget?.reset();
     } catch {
@@ -59,7 +60,8 @@ export function ContactForm() {
       </div>
       {tour && <label className="field"><span>When could you visit?</span><input name="tour_times" placeholder="e.g. Saturday mornings, or weekdays after 5" /></label>}
       <label className="field"><span>{tour ? "Anything you'd like to see?" : "Your question"}</span><textarea name="message" /></label>
-      {status.msg && <p className={"notice " + (status.kind === "ok" ? "ok" : status.kind === "err" ? "err" : "")} role="status">{status.msg}</p>}
+      {status.msg && status.mailto && <FormFail msg={status.msg} mailto={status.mailto} />}
+      {status.msg && !status.mailto && <p className={"notice " + (status.kind === "ok" ? "ok" : status.kind === "err" ? "err" : "")} role="status">{status.msg}</p>}
       <button className="btn btn-brass" type="submit" disabled={status.kind === "sending"}>{tour ? "Request a tour" : "Send message"}</button>
     </form>
   );
