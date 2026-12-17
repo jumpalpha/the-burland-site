@@ -32,10 +32,9 @@ describe("rules", () => {
   });
   it("Sunday night is a weekend night", () => expect(nightInfo("2027-01-17").kind).toBe("weekend"));
   it("one off-season weeknight has no minimum", () => expect(quote({ mode: "overnight", start: OFF_MON, end: addDays(OFF_MON, 1) }).ok).toBe(true));
-  it("one off-season Friday night breaks the 2-night minimum", () => {
-    const q = quote({ mode: "overnight", start: addDays(OFF_MON, 4), end: addDays(OFF_MON, 5) });
-    expect(q.ok).toBe(false);
-    expect(q.problems[0]).toMatch(/2-night/);
+  it("one off-season Friday or Saturday night has no minimum (owner, Dec 2026)", () => {
+    expect(quote({ mode: "overnight", start: addDays(OFF_MON, 4), end: addDays(OFF_MON, 5) }).ok).toBe(true);
+    expect(quote({ mode: "overnight", start: "2027-01-09", end: "2027-01-10" }).problems).toEqual([]);
   });
   it("one peak weeknight breaks the 2-night minimum", () => expect(quote({ mode: "overnight", start: PEAK_MON, end: addDays(PEAK_MON, 1) }).ok).toBe(false));
   it("holiday nights cost $1,300 with a 3-night minimum", () => {
