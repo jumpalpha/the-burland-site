@@ -41,6 +41,7 @@ export function OwnerTools() {
         {TABS.map(([k, l]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
         <a className="tab-link" href={asset("/owner/floor-plan/")}>Floor plan editor &rarr;</a>
         <a className="tab-link" href={asset("/owner/inventory/")}>Room inventory &rarr;</a>
+        <a className="tab-link" href={asset("/owner/form-backups/")}>Form backups &rarr;</a>
       </div>
       {tab === "quote" && <QuoteBuilder qs={qs} setQs={setQs} q={q} />}
       {tab === "replies" && <Replies qs={qs} q={q} />}
@@ -250,6 +251,7 @@ function Links() {
     { label: "Public availability page", url: asset("/availability/") },
     { label: "Floor plan editor", url: asset("/owner/floor-plan/") },
     { label: "Room inventory", url: asset("/owner/inventory/") },
+    { label: "Form backups", url: asset("/owner/form-backups/") },
     { label: "Printable storage labels", url: asset("/owner/inventory/labels/") },
   ];
   return (

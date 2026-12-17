@@ -1,13 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { prefill, submitForm, validEmail } from "@/lib/forms";
-import { addDays, todayLocal } from "@/lib/dates";
+import Link from "next/link";
+import { failMessage, prefill, submitForm, validEmail } from "@/lib/forms";
+import { FormFail } from "./FormFail";
+import { addDays, diffDays, todayLocal } from "@/lib/dates";
 import { ADDONS, SITE, SPACES } from "@/lib/site";
 
 type V = Record<string, string>;
 const init: V = { name: "", phone: "", email: "", street: "", city: "", state: "", zip: "", purpose: "", start_date: "", check_in: "15:00", end_date: "", check_out: "11:00", max_guests: "", decorations: "None", alcohol: "No", message: "", inquiry_ref: "" };
 
-export function RentalForm() {
+export function RentalForm({ gate = false }: { gate?: boolean }) {
   const t0 = useRef(Date.now());
   const [v, setV] = useState<V>(init);
   const [rooms, setRooms] = useState<string[]>([]);
@@ -15,11 +17,17 @@ export function RentalForm() {
   const [agree, setAgree] = useState(false);
   const [today, setToday] = useState("");
   const [note, setNote] = useState("");
-  const [status, setStatus] = useState<{ kind: "" | "ok" | "err" | "sending"; msg: string }>({ kind: "", msg: "" });
+  const [status, setStatus] = useState<{ kind: "" | "ok" | "err" | "sending"; msg: string; mailto?: string }>({ kind: "", msg: "" });
+  // Step 3 is only for renters whose date we already confirmed. They arrive by the emailed #r= link;
+  // anyone else sees a pointer to Step 1 first, with a way through if they lost the link.
+  const [show, setShow] = useState(!gate);
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setV((x) => ({ ...x, [k]: e.target.value }));
 
   useEffect(() => {
     setToday(todayLocal());
+    const showIfHash = () => { if (/(^|[#&])(r=|form)/.test(location.hash.slice(1))) setShow(true); };
+    showIfHash();
+    window.addEventListener("hashchange", showIfHash);
     // The owner's email links here with #r=CODE. The Apps Script looks it up, so no personal details travel in the link.
     const ref = new URLSearchParams(location.hash.slice(1)).get("r");
     if (!ref || !/^[A-Za-z0-9]{8,40}$/.test(ref)) return;
@@ -42,6 +50,7 @@ export function RentalForm() {
         setNote(`We filled in what you sent us. Please check it, then add your check-out time and the spaces you'd like${d.alcohol === "Yes" ? ", and the types of alcohol." : "."}`);
       })
       .catch(() => setNote("We couldn't load your earlier details. Please fill in the form below."));
+    return () => window.removeEventListener("hashchange", showIfHash);
   }, []);
 
   const allRooms = rooms.length === SPACES.length;
@@ -52,18 +61,34 @@ export function RentalForm() {
     if (req.some((k) => !v[k].trim())) return setStatus({ kind: "err", msg: "Please fill in every field marked with *." });
     if (!rooms.length) return setStatus({ kind: "err", msg: "Please choose at least one space." });
     if (v.end_date < v.start_date) return setStatus({ kind: "err", msg: "The departure date can't be before the arrival date." });
+    if (v.start_date < todayLocal()) return setStatus({ kind: "err", msg: "The arrival date is in the past. Please check it." });
+    if (diffDays(v.start_date, v.end_date) > 14) return setStatus({ kind: "err", msg: `For stays longer than 14 nights, please call or text ${SITE.phone} and we'll set it up with you.` });
     if (!validEmail(v.email)) return setStatus({ kind: "err", msg: "Please enter a valid email address." });
     if (v.alcohol === "Yes" && !alc.length) return setStatus({ kind: "err", msg: "Please check at least one type of alcohol." });
     if (!agree) return setStatus({ kind: "err", msg: "Please confirm the details are accurate." });
     setStatus({ kind: "sending", msg: "Sending..." });
     try {
       const r = await submitForm("rental", t0.current, { ...v, rooms: rooms.join(", "), alcohol_types: v.alcohol === "Yes" ? alc.join(", ") : "" });
-      if (!r.ok) throw new Error();
+      if (!r.ok) return setStatus({ kind: "err", msg: failMessage(r), mailto: r.mailto });
       setStatus({ kind: "ok", msg: "Thank you. We received your details and will email your rental agreement from SignNow, usually within one or two business days. Please check your spam folder if you don't see it." });
       setV(init); setRooms([]); setAlc([]); setAgree(false); setNote("");
     } catch {
       setStatus({ kind: "err", msg: `Something went wrong. Please call or text ${SITE.phone} or email ${SITE.email}.` });
     }
+  }
+
+  if (!show) {
+    return (
+      <div className="panel form">
+        <h2 style={{ fontSize: "1.4rem", margin: 0 }}>Is your date already confirmed?</h2>
+        <p style={{ margin: 0 }}>This form is the step <strong>after</strong> we confirm your date. If you&apos;re just starting, pick your dates first. You&apos;ll see your price right away, and we&apos;ll reach out personally.</p>
+        <div className="fail-actions">
+          <Link href="/book" className="btn btn-brass">Start here: check dates and pricing</Link>
+          <button type="button" className="btn btn-line" onClick={() => setShow(true)}>Yes, we confirmed my date</button>
+        </div>
+        <p className="small muted" style={{ margin: 0 }}>After we confirm, we email you a link that opens this form already filled in.</p>
+      </div>
+    );
   }
 
   return (
@@ -113,7 +138,9 @@ export function RentalForm() {
       )}
       <label className="field"><span>Anything else we should know?</span><textarea value={v.message} onChange={set("message")} /></label>
       <label className="tick"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />The information above is accurate. I understand my date is reserved only after I sign the agreement and pay the amount due at signing.</label>
-      {status.msg && <p className={"notice " + (status.kind === "ok" ? "ok" : status.kind === "err" ? "err" : "")} role="status">{status.msg}</p>}
+      {status.msg && (status.mailto
+        ? <FormFail msg={status.msg} mailto={status.mailto} />
+        : <p className={"notice " + (status.kind === "ok" ? "ok" : status.kind === "err" ? "err" : "")} role="status">{status.msg}</p>)}
       <button className="btn btn-brass" type="submit" disabled={status.kind === "sending"}>Send my details</button>
       <p className="small muted" style={{ margin: 0 }}>We review every request personally and send the agreement by email from SignNow. Questions: call or text {SITE.phone}.</p>
     </form>
