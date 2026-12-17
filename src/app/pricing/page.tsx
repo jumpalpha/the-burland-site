@@ -63,7 +63,7 @@ export default function Pricing() {
                 </tbody>
               </table>
             </div>
-            <p className="small muted" style={{ marginTop: 12 }}>{fmtUSD(RATES.peak.weeknight)} per weeknight and {fmtUSD(RATES.peak.weekend)} per weekend night. Every peak stay has a 2-night minimum and there are no hourly rentals in peak season. Other combinations? The <Link href="/book">estimator</Link> adds them up for you.</p>
+            <p className="small muted" style={{ marginTop: 12 }}>{fmtUSD(RATES.peak.weeknight)} per weeknight and {fmtUSD(RATES.peak.weekend)} per weekend night. Peak stays have a 2-night minimum, except within 14 days of arrival or for a single open night between bookings, when one night is fine. There are no hourly rentals in peak season. Other combinations? The <Link href="/book">estimator</Link> adds them up for you.</p>
           </div>
         </div>
       </section>

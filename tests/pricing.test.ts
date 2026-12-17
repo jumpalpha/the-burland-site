@@ -38,6 +38,14 @@ describe("rules", () => {
     expect(quote({ mode: "overnight", start: "2027-01-09", end: "2027-01-10" }).problems).toEqual([]);
   });
   it("one peak weeknight breaks the 2-night minimum", () => expect(quote({ mode: "overnight", start: PEAK_MON, end: addDays(PEAK_MON, 1) }).ok).toBe(false));
+  it("one peak night far ahead still needs 2 nights", () =>
+    expect(quote({ mode: "overnight", start: PEAK_MON, end: addDays(PEAK_MON, 1) }, addDays(PEAK_MON, -15)).ok).toBe(false));
+  it("one peak night within 14 days of arrival is fine", () =>
+    expect(quote({ mode: "overnight", start: PEAK_MON, end: addDays(PEAK_MON, 1) }, addDays(PEAK_MON, -14)).ok).toBe(true));
+  it("one peak night between two bookings is fine (gap night)", () =>
+    expect(quote({ mode: "overnight", start: PEAK_MON, end: addDays(PEAK_MON, 1), busy: [addDays(PEAK_MON, -1), addDays(PEAK_MON, 1)] }, "2027-01-01").ok).toBe(true));
+  it("one peak night next to only one booking still needs 2 nights", () =>
+    expect(quote({ mode: "overnight", start: PEAK_MON, end: addDays(PEAK_MON, 1), busy: [addDays(PEAK_MON, -1)] }, "2027-01-01").ok).toBe(false));
   it("holiday nights cost $1,300 with a 3-night minimum", () => {
     const q = quote({ mode: "overnight", start: "2027-12-24", end: "2027-12-26" });
     expect(q.total).toBe(2600);
