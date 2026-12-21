@@ -1,6 +1,6 @@
 import { fmtDate } from "@/lib/dates";
 import type { Quote } from "@/lib/pricing";
-import { fmtUSD, HOURLY_CLEANING_NOTE, POLICY } from "@/lib/site";
+import { CARD_ON_FILE_NOTE, fmtUSD, HOURLY_CLEANING_NOTE, POLICY } from "@/lib/site";
 
 export function EstimateCard({ q, start, end, title = "Your estimate", children }: { q: Quote | null; start: string | null; end: string | null; title?: string; children?: React.ReactNode }) {
   return (
@@ -27,7 +27,8 @@ export function EstimateCard({ q, start, end, title = "Your estimate", children 
             <div><span>{q.payInFull ? "Due at signing (full rental, under 90 days away)" : "Due at signing (50%)"}</span><strong>{fmtUSD(q.dueAtBooking)}</strong></div>
             {!q.payInFull && <div><span>Balance{q.balanceDue ? ` due ${fmtDate(q.balanceDue)}` : ""}</span><strong>{fmtUSD(q.balance)}</strong></div>}
             <div><span>Refundable security deposit</span><strong>{fmtUSD(POLICY.securityDeposit)}</strong></div>
-            <div className="small"><span>You get {fmtUSD(POLICY.securityDeposit - POLICY.cleaningFee)} back after a {fmtUSD(POLICY.cleaningFee)} cleaning fee if there&apos;s no damage.{q.nights.length === 0 ? ` ${HOURLY_CLEANING_NOTE}` : ""}</span></div>
+            <div><span>Cleaning fee (comes out of the deposit)</span><strong>{fmtUSD(POLICY.cleaningFee)}</strong></div>
+            <div className="small"><span>You get {fmtUSD(POLICY.securityDeposit - POLICY.cleaningFee)} of the deposit back within {POLICY.depositRefundDays} days if there&apos;s no damage. {CARD_ON_FILE_NOTE}{q.nights.length === 0 ? ` ${HOURLY_CLEANING_NOTE}` : ""}</span></div>
           </div>
         </>
       )}

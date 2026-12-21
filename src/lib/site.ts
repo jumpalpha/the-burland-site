@@ -89,7 +89,12 @@ export const POLICY = {
   balanceDaysBefore: 90,
   securityDeposit: 1000,
   cleaningFee: 250,
+  // Rental agreement of Dec 20, 2026: $150 when only the Ballroom, Game Room, Loft and Bear Den are rented.
+  cleaningFeeMainRooms: 150,
+  depositRefundDays: 10,
 };
+
+export const CARD_ON_FILE_NOTE = "Prefer not to leave a cash deposit? You can keep a credit card on file instead, and the cleaning fee is added to your total.";
 
 export const HOURLY_CLEANING_NOTE = "For hourly daytime rentals, the cleaning fee is waived or greatly reduced if everything is left clean.";
 

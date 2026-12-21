@@ -3,7 +3,7 @@ import { CtaBand, Faq, PageHero } from "@/components/Blocks";
 import { JsonLd } from "@/components/JsonLd";
 import { FAQS } from "@/lib/content";
 import { crumbsSchema, faqSchema, meta } from "@/lib/seo";
-import { ADDONS, HOURLY_CLEANING_NOTE, POLICY, RATES, fmtUSD } from "@/lib/site";
+import { ADDONS, CARD_ON_FILE_NOTE, HOURLY_CLEANING_NOTE, POLICY, RATES, fmtUSD } from "@/lib/site";
 
 export const metadata = meta({
   title: "Pricing and Rates",
@@ -88,7 +88,8 @@ export default function Pricing() {
             <ul className="check">
               <li>{POLICY.bookingPercent * 100}% due when you book</li>
               <li>Remaining balance due {POLICY.balanceDaysBefore} days before arrival</li>
-              <li>{fmtUSD(POLICY.securityDeposit)} refundable security deposit. After your stay you get {fmtUSD(POLICY.securityDeposit - POLICY.cleaningFee)} back if there&apos;s no damage, since {fmtUSD(POLICY.cleaningFee)} covers cleaning. {HOURLY_CLEANING_NOTE}</li>
+              <li>{fmtUSD(POLICY.securityDeposit)} refundable security deposit. After your stay you get {fmtUSD(POLICY.securityDeposit - POLICY.cleaningFee)} back within {POLICY.depositRefundDays} days if there&apos;s no damage, since the {fmtUSD(POLICY.cleaningFee)} cleaning fee comes out of it. {CARD_ON_FILE_NOTE}</li>
+              <li>Cleaning fee: {fmtUSD(POLICY.cleaningFee)} for the whole building, or {fmtUSD(POLICY.cleaningFeeMainRooms)} when only the Ballroom, Game Room, Loft and Bear Den are rented. {HOURLY_CLEANING_NOTE}</li>
               <li>Check-in begins at 3:00 p.m. and check-out is 11:00 a.m.</li>
               <li>Every total is confirmed in writing before you sign.</li>
             </ul>
