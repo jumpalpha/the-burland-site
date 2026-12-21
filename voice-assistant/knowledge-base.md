@@ -61,8 +61,10 @@ Add-ons and fees:
 
 Payment and policies:
 - 50% due when you book. Remaining balance due 90 days before arrival.
-- $1,000 security deposit, refunded after the stay minus a $250 cleaning fee
+- $1,000 security deposit, refunded within 10 days after the stay minus a $250 cleaning fee
   ($750 back if there's no damage).
+- Instead of the cash deposit, a guest can keep a credit card on file. Then the cleaning fee is added to the total.
+- Cleaning fee is $250 for the whole building, or $150 when only the Ballroom, Game Room, Loft and Bear Den are rented.
 - Hourly daytime rentals: the cleaning fee is waived or greatly reduced if everything is left clean (confirmed by owner 2026-11-11).
 - Check-in begins at 3:00 p.m.
 - Check-out is 11:00 a.m.
