@@ -33,7 +33,7 @@ export const SITE = {
     "https://script.google.com/macros/s/AKfycbyuwAzTwUtD1CHtg94bdir8_mx8_vSagoIu07MBtsykxTwnKAa6tB4ESmmFKq_-uan4/exec",
   // Cloudflare Turnstile site key (public). Empty = no captcha shown and none sent.
   // The matching secret lives only in the Apps Script's Script Properties (TURNSTILE_SECRET).
-  turnstileSiteKey: "",
+  turnstileSiteKey: "0x4AAAAAAG8wkZjGSczGurzk",
   // Optional public read-only availability feed returning {ok, events:[{allDay,start,end,kind}]}.
   // Leave empty and the booking calendar falls back to "we confirm by hand".
   availabilityEndpoint: process.env.NEXT_PUBLIC_AVAILABILITY_URL ?? "",
