@@ -521,3 +521,4 @@ td.amt { font-weight: 600; white-space: nowrap; }
   body:has(form.form) { padding-bottom: 0; }
 }
 .fail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.captcha { min-height: 65px; }

@@ -27,4 +27,15 @@ describe("form fallback", () => {
     expect(t).toContain("saved a copy");
     expect(failMessage({ ok: false, reason: "timeout" })).toContain("too long");
   });
+
+  it("explains a failed person-check and keeps the email fallback", () => {
+    const t = failMessage({ ok: false, reason: "captcha" });
+    expect(t).toContain("real person");
+    expect(t).toContain("still filled in");
+    expect(t).toContain("Email my details");
+  });
+
+  it("keeps the captcha answer out of backups and emails", () => {
+    expect(cleanFields({ name: "Ann", cf_token: "abc" })).toEqual({ name: "Ann" });
+  });
 });

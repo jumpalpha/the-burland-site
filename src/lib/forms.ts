@@ -12,7 +12,11 @@ type Fields = Record<string, string | number | boolean | undefined | null>;
 //  network  - the request never reached Google (offline, blocked)
 //  blocked  - Google answered with a page instead of our script (deployment access changed: Dec 2026 outage)
 //  server   - our script ran and reported an error
-export type FailReason = "timeout" | "network" | "blocked" | "server";
+//  captcha  - the "are you a person" check wasn't finished, or Cloudflare didn't accept it
+export type FailReason = "timeout" | "network" | "blocked" | "server" | "captcha";
+
+// What a form needs from the Captcha component.
+export type CaptchaHandle = { token: () => string; reset: () => void };
 
 export type SendResult = {
   ok: boolean;
@@ -27,7 +31,7 @@ const SB_URL = "https://vvjgriwldvnqnlgzvnvs.supabase.co";
 const SB_KEY = "sb_publishable_wns9aERfjHvFgMla8vB6Lw_shmufhsx";
 
 // Never sent anywhere except the Apps Script (spam checks), so they stay out of backups and emails.
-const INTERNAL = new Set(["_gotcha", "t0", "tk", "el", "form"]);
+const INTERNAL = new Set(["_gotcha", "t0", "tk", "el", "form", "cf_token"]);
 
 export function cleanFields(fields: Fields): Record<string, string> {
   const out: Record<string, string> = {};
@@ -56,6 +60,9 @@ export function mailtoFor(form: FormKind, fields: Fields): string {
 }
 
 export function failMessage(r: SendResult): string {
+  if (r.reason === "captcha") {
+    return `We couldn't confirm you're a real person. Wait for the check above the button to finish (tap it if it asks), then send again. Your details are still filled in. If it keeps happening, tap "Email my details", or call or text ${SITE.phone}.`;
+  }
   const why =
     r.reason === "timeout" ? "Our form took too long to answer." :
     r.reason === "network" ? "Your device couldn't reach our form. Check your connection and try again." :
@@ -76,9 +83,9 @@ async function postToScript(body: URLSearchParams): Promise<{ ok: boolean; data?
   } finally {
     clearTimeout(timer);
   }
-  let j: { ok?: boolean; data?: unknown };
+  let j: { ok?: boolean; data?: unknown; error?: string };
   try { j = JSON.parse(text); } catch { return { ok: false, reason: "blocked" }; }
-  return j.ok ? { ok: true, data: j.data } : { ok: false, reason: "server" };
+  return j.ok ? { ok: true, data: j.data } : { ok: false, reason: j.error === "captcha" ? "captcha" : "server" };
 }
 
 // Saves a copy of a failed form in Supabase (burland_tools.form_backups) so nothing is lost.
@@ -93,8 +100,12 @@ async function backup(form: FormKind, reason: FailReason, fields: Fields): Promi
   } catch { return false; }
 }
 
-export async function submitForm(form: FormKind, t0: number, fields: Fields): Promise<SendResult> {
+export async function submitForm(form: FormKind, t0: number, fields: Fields, captcha?: CaptchaHandle | null): Promise<SendResult> {
+  const cf = SITE.turnstileSiteKey ? captcha?.token() ?? "" : "";
+  // Captcha is on but not finished yet: nothing is sent, the visitor is asked to wait or use email.
+  if (SITE.turnstileSiteKey && !cf) return { ok: false, reason: "captcha", mailto: mailtoFor(form, fields) };
   const body = new URLSearchParams();
+  if (cf) body.set("cf_token", cf);
   body.set("form", form);
   body.set("_gotcha", "");
   for (const [k, v] of Object.entries(fields)) {
@@ -105,6 +116,7 @@ export async function submitForm(form: FormKind, t0: number, fields: Fields): Pr
   body.set("tk", pageToken(t0));
   body.set("el", String(Math.round((Date.now() - t0) / 1000)));
   const r = await postToScript(body);
+  captcha?.reset(); // each answer works once
   if (r.ok) return r;
   // A filled trap field means a bot: don't keep a copy.
   const backedUp = fields._gotcha ? false : await backup(form, r.reason!, fields);

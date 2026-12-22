@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { failMessage, prefill, submitForm, validEmail } from "@/lib/forms";
+import { failMessage, prefill, submitForm, validEmail, type CaptchaHandle } from "@/lib/forms";
+import { Captcha } from "./Captcha";
 import { FormFail } from "./FormFail";
 import { addDays, diffDays, todayLocal } from "@/lib/dates";
 import { ADDONS, SITE, SPACES } from "@/lib/site";
@@ -11,6 +12,7 @@ const init: V = { name: "", phone: "", email: "", street: "", city: "", state: "
 
 export function RentalForm({ gate = false }: { gate?: boolean }) {
   const t0 = useRef(Date.now());
+  const cap = useRef<CaptchaHandle>(null);
   const [v, setV] = useState<V>(init);
   const [rooms, setRooms] = useState<string[]>([]);
   const [alc, setAlc] = useState<string[]>([]);
@@ -68,7 +70,7 @@ export function RentalForm({ gate = false }: { gate?: boolean }) {
     if (!agree) return setStatus({ kind: "err", msg: "Please confirm the details are accurate." });
     setStatus({ kind: "sending", msg: "Sending..." });
     try {
-      const r = await submitForm("rental", t0.current, { ...v, rooms: rooms.join(", "), alcohol_types: v.alcohol === "Yes" ? alc.join(", ") : "" });
+      const r = await submitForm("rental", t0.current, { ...v, rooms: rooms.join(", "), alcohol_types: v.alcohol === "Yes" ? alc.join(", ") : "" }, cap.current);
       if (!r.ok) return setStatus({ kind: "err", msg: failMessage(r), mailto: r.mailto });
       setStatus({ kind: "ok", msg: "Thank you. We received your details and will email your rental agreement from SignNow, usually within one or two business days. Please check your spam folder if you don't see it." });
       setV(init); setRooms([]); setAlc([]); setAgree(false); setNote("");
@@ -138,6 +140,7 @@ export function RentalForm({ gate = false }: { gate?: boolean }) {
       )}
       <label className="field"><span>Anything else we should know?</span><textarea value={v.message} onChange={set("message")} /></label>
       <label className="tick"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />The information above is accurate. I understand my date is reserved only after I sign the agreement and pay the amount due at signing.</label>
+      <Captcha ref={cap} />
       {status.msg && (status.mailto
         ? <FormFail msg={status.msg} mailto={status.mailto} />
         : <p className={"notice " + (status.kind === "ok" ? "ok" : status.kind === "err" ? "err" : "")} role="status">{status.msg}</p>)}

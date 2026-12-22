@@ -6,7 +6,8 @@ import { EstimateCard } from "./EstimateCard";
 import { addDays, diffDays, fmtDate, icsFile, isISO, todayLocal, type ISODate } from "@/lib/dates";
 import { hourlyAllowed, quote, quoteText, type DecorKey } from "@/lib/pricing";
 import { loadAvailability, type Availability } from "@/lib/availability";
-import { failMessage, submitForm, validEmail } from "@/lib/forms";
+import { failMessage, submitForm, validEmail, type CaptchaHandle } from "@/lib/forms";
+import { Captcha } from "../Captcha";
 import { FormFail } from "../FormFail";
 import { ADDONS, EVENT_TYPES, FOUND_US, SITE, SPACES, fmtUSD } from "@/lib/site";
 
@@ -31,6 +32,7 @@ const emptyContact: Contact = { name: "", email: "", phone: "", street: "", city
 
 export function BookingPlanner() {
   const t0 = useRef(Date.now());
+  const cap = useRef<CaptchaHandle>(null);
   const [today, setToday] = useState<ISODate>("");
   const [step, setStep] = useState<Step>(0);
   const [mode, setMode] = useState<"overnight" | "hourly">("overnight");
@@ -130,7 +132,7 @@ export function BookingPlanner() {
         spaces: d.spaces.join(", "),
         site_visit_requested: d.tour ? "Yes" : undefined,
         source: "Website booking planner",
-      });
+      }, cap.current);
       if (!r.ok) return setStatus({ kind: "err", msg: failMessage(r), mailto: r.mailto });
       setStatus({ kind: "", msg: "" });
       go(3);
@@ -298,6 +300,7 @@ export function BookingPlanner() {
               <label className="field"><span>Anything else we should know?</span><textarea value={c.message} onChange={(e) => setc("message", e.target.value)} placeholder="Family names, special occasions, questions..." /></label>
               <label className="tick"><input type="checkbox" checked={c.newsletter} onChange={(e) => setc("newsletter", e.target.checked)} />Send me occasional Burland news and open dates (optional).</label>
               <label className="tick"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />I understand this is a request. My date is reserved only after I sign the rental agreement and pay the amount due at signing.</label>
+              <Captcha ref={cap} />
             </form>
           )}
 

@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { failMessage, submitForm, validEmail } from "@/lib/forms";
+import { failMessage, submitForm, validEmail, type CaptchaHandle } from "@/lib/forms";
+import { Captcha } from "./Captcha";
 import { FormFail } from "./FormFail";
 import { SITE } from "@/lib/site";
 
@@ -9,6 +10,7 @@ const OPTIONS = ["Family Reunion Planning Guide", "Wedding Planning Guide", "Bot
 
 export function GuideForm() {
   const t0 = useRef(Date.now());
+  const cap = useRef<CaptchaHandle>(null);
   const [email, setEmail] = useState("");
   const [pick, setPick] = useState(OPTIONS[0]);
   const [msg, setMsg] = useState("");
@@ -20,7 +22,7 @@ export function GuideForm() {
     if (!validEmail(email)) return setMsg("Please enter a valid email address.");
     setMsg("Sending...");
     try {
-      const r = await submitForm("guide", t0.current, { email: email.trim(), guide_requested: pick });
+      const r = await submitForm("guide", t0.current, { email: email.trim(), guide_requested: pick }, cap.current);
       if (!r.ok) { setMailto(r.mailto || ""); return setMsg(failMessage(r)); }
       setMailto("");
       setMsg("Thank you. Your guide is ready below.");
@@ -37,6 +39,7 @@ export function GuideForm() {
         <p className="muted small" style={{ margin: 0 }}>Your download appears right away. We use your email only to follow up about The Burland. No spam.</p>
         <label className="field"><span>Email address</span><input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <div className="choice">{OPTIONS.map((o) => <label key={o}><input type="radio" name="g" checked={pick === o} onChange={() => setPick(o)} /><span>{o}</span></label>)}</div>
+        <Captcha ref={cap} />
         <button className="btn btn-brass" type="submit">Send my guide</button>
         {msg && (mailto ? <FormFail msg={msg} mailto={mailto} /> : <p className="notice small" role="status">{msg}</p>)}
       </form>
