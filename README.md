@@ -20,6 +20,7 @@ Local facts in the area guide are sourced (links on each `/area/...` page). Chec
 - **Rental details** (`/rental`): same form and `#r=CODE` prefill as the old `rental.html`.
 - **Guest planning tools** (`/plan`): cost splitter, itinerary builder, meal sign-up planner, packing list. Saved in the visitor's browser only.
 - **Owner toolkit** (`/owner`, hidden from search): quote builder with discounts, reply templates, payment tracker with calendar reminders, and turnover checklists. Saved in that browser only; the Burland sheet stays the official record.
+- **Post review** (`/review`, unlisted): invited professionals open a private link and approve, reject, or comment on social posts. The owner manages reviewers, posts, and the final yes at `/owner/post-review`. Data lives in Supabase (`supabase/migrations/20261227_post_review.sql`), never in this public repo. Nothing here publishes to Metricool.
 - **Live availability (optional):** set `NEXT_PUBLIC_AVAILABILITY_URL` to a public read-only feed in the same shape as `voice-assistant/calendar-apps-script` and the booking calendar greys out booked nights. Without it, the site links to the Google Calendar embed.
 
 ## Develop

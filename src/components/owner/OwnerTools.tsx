@@ -42,6 +42,7 @@ export function OwnerTools() {
         <a className="tab-link" href={asset("/owner/floor-plan/")}>Floor plan editor &rarr;</a>
         <a className="tab-link" href={asset("/owner/inventory/")}>Room inventory &rarr;</a>
         <a className="tab-link" href={asset("/owner/form-backups/")}>Form backups &rarr;</a>
+        <a className="tab-link" href={asset("/owner/post-review/")}>Post review &rarr;</a>
       </div>
       {tab === "quote" && <QuoteBuilder qs={qs} setQs={setQs} q={q} />}
       {tab === "replies" && <Replies qs={qs} q={q} />}
@@ -252,6 +253,7 @@ function Links() {
     { label: "Floor plan editor", url: asset("/owner/floor-plan/") },
     { label: "Room inventory", url: asset("/owner/inventory/") },
     { label: "Form backups", url: asset("/owner/form-backups/") },
+    { label: "Post review", url: asset("/owner/post-review/") },
     { label: "Printable storage labels", url: asset("/owner/inventory/labels/") },
   ];
   return (

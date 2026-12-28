@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { SITE } from "@/lib/site";
 
 const API = "https://vvjgriwldvnqnlgzvnvs.supabase.co/functions/v1/burland-voice";
-const HIDE_ON = /^\/(owner|rental|voice-assistant)/;
+const HIDE_ON = /^\/(owner|review|rental|voice-assistant)/;
 const STARTERS = ["What does it cost?", "Is my date open?", "How many people can stay?"];
 
 type Msg = { who: "ai" | "me" | "sys"; text: string };
