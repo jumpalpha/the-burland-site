@@ -80,8 +80,11 @@ export const RATES = {
 export const ADDONS = {
   decor: {
     none: { label: "No decor package", price: 0, formValue: "None" },
-    basic: { label: "Basic decor package", price: 200, formValue: "Decoration rental" },
-    deluxe: { label: "Deluxe Celebration package", price: 500, formValue: "Decoration rental plus setup by staff" },
+    // Owner, 2026-12-30: three tiers. The basic and deluxe keys and form values stay the same (saved drafts and
+    // the contract script read them); deluxe is now shown as Standard.
+    basic: { label: "Base decor package", price: 200, formValue: "Decoration rental" },
+    deluxe: { label: "Standard decor package", price: 500, formValue: "Decoration rental plus setup by staff" },
+    premium: { label: "Premium decor package", price: 1000, formValue: "Premium decor package, full setup and teardown" },
   },
   whiteTablecloth: 10,
   alcohol: 200,
@@ -104,30 +107,44 @@ export const HOURLY_CLEANING_NOTE = "For hourly daytime rentals, the cleaning fe
 export const PACKAGES = [
   {
     key: "basic" as const,
-    name: "Basic Package",
+    name: "Base",
     price: 200,
-    blurb: "You handle setup; we provide the linens and centerpieces.",
+    blurb: "You style it. We supply it.",
     items: [
-      "Black tablecloths",
-      "Table centerpieces from our current selection",
-      "White tablecloths available, $10 each",
+      "Black tablecloths and centerpieces from our current collection",
+      "Octagon backdrop, decor signs, and cake table",
+      "Microphone and projector",
+      "You set up and take down",
     ],
   },
   {
     key: "deluxe" as const,
-    name: "Deluxe Celebration Package",
+    name: "Standard",
     price: 500,
-    blurb: "Simplify your day and let us do the work.",
+    blurb: "We handle the basics. You add the finishing touches.",
     items: [
-      "Everything in the Basic Package",
-      "Two pre-wedding consultations",
-      "Octagon backdrop and decor signs",
-      "Microphone, projector, cake table",
-      "Choice of all decor varieties",
-      "Staff setup",
+      "Everything in Base",
+      "Basic setup of tables, tablecloths, and decorations",
+      "Basic teardown after your event",
+    ],
+  },
+  {
+    key: "premium" as const,
+    name: "Premium",
+    price: 1000,
+    blurb: "Enjoy the night, then walk out the door.",
+    items: [
+      "Everything in Standard",
+      "Two planning consultations before your wedding",
+      "Full styling and setup",
+      "Full teardown of decor, tables, and linens",
+      "We wash the dishes",
+      "You gather your own things and take out the trash",
     ],
   },
 ];
+
+export const PACKAGES_NOTE = "With Base and Standard, just gather our decor in one spot at the end of the night and we'll put it away. White tablecloths are $10 each. Lost or damaged items are billed at replacement cost. General venue cleaning is not part of any decor package.";
 
 export const NAV = [
   { href: "/reunions", label: "Reunions" },

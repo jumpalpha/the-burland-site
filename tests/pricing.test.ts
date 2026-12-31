@@ -77,6 +77,10 @@ describe("rules", () => {
     expect(q.balanceDue).toBe("2027-03-09");
     expect(q.depositRefund).toBe(750);
   });
+  it("decor package prices", () => {
+    const total = (decor: "none" | "basic" | "deluxe" | "premium") => quote({ mode: "overnight", start: PEAK_MON, end: addDays(PEAK_MON, 2), decor }, "2026-11-08").total;
+    expect(["none", "basic", "deluxe", "premium"].map((k) => total(k as "none") - 2400)).toEqual([0, 200, 500, 1000]);
+  });
   it("arrival within 90 days: the full rental is due at signing", () => {
     const q = quote({ mode: "overnight", start: "2026-12-01", end: "2026-12-02" }, "2026-11-08");
     expect(q.payInFull).toBe(true);
