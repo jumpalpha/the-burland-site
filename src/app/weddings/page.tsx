@@ -4,7 +4,7 @@ import { Picture } from "@/components/Picture";
 import { JsonLd } from "@/components/JsonLd";
 import { FAQS } from "@/lib/content";
 import { crumbsSchema, faqSchema, meta } from "@/lib/seo";
-import { PACKAGES, fmtUSD } from "@/lib/site";
+import { PACKAGES, PACKAGES_NOTE, fmtUSD } from "@/lib/site";
 
 export const metadata = meta({
   title: "Wedding and Reception Venue near Rexburg, Idaho",
@@ -55,19 +55,19 @@ export default function Weddings() {
 
       <section className="sand" id="packages">
         <div className="container">
-          <div className="section-head center"><div className="eyebrow">Decor packages</div><h2>Pick the help you want</h2><p className="muted">Tables and chairs come with every rental. A package adds linens, decor, and setup help.</p></div>
-          <div className="grid g2" style={{ maxWidth: 920, margin: "0 auto" }}>
+          <div className="section-head center"><div className="eyebrow">Decor packages</div><h2>Pick the help you want</h2><p className="muted">Tables and chairs come with every rental. Do the decor yourself, share the work, or leave it to us.</p></div>
+          <div className="grid g3">
             {PACKAGES.map((p) => (
-              <div key={p.key} className="card" style={p.key === "deluxe" ? { borderColor: "var(--brass)", borderWidth: 2 } : undefined}>
-                {p.key === "deluxe" && <span className="chip">Most popular for weddings</span>}
+              <div key={p.key} className="card" style={p.key === "premium" ? { borderColor: "var(--brass)", borderWidth: 2 } : undefined}>
                 <h3 style={{ marginTop: 10 }}>{p.name}</h3>
                 <p className="muted">{p.blurb}</p>
                 <div className="stat">{fmtUSD(p.price)}<span className="small muted" style={{ fontFamily: "var(--body)" }}> per event</span></div>
                 <ul className="check" style={{ margin: "18px 0 24px" }}>{p.items.map((i) => <li key={i}>{i}</li>)}</ul>
-                <Link href="/book?type=Wedding" className={"btn " + (p.key === "deluxe" ? "btn-brass" : "btn-dark")}>Start with this package</Link>
+                <Link href="/book?type=Wedding" className={"btn " + (p.key === "premium" ? "btn-brass" : "btn-dark")}>Start with this package</Link>
               </div>
             ))}
           </div>
+          <p className="small muted" style={{ maxWidth: 760, margin: "24px auto 0", textAlign: "center" }}>{PACKAGES_NOTE}</p>
         </div>
       </section>
 

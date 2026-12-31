@@ -52,11 +52,15 @@ Peak season, May through September (all peak stays: 2-night minimum):
 
 Add-ons and fees:
 - Tables and chairs are included with every rental, no decor package needed (confirmed by owner 2026-11-09).
-- Wedding Basic decor package: $200 per event, including black tablecloths and table centerpieces
-  from current selection. White tablecloths $10 each. Renter sets up.
-- Wedding Deluxe Celebration package: $500 per event, including everything in Basic plus two
-  pre-wedding consultations, octagon backdrop and decor signs, microphone, projector,
-  cake table, choice of all decor varieties, staff setup.
+- Base decor package: $200 per event. Black tablecloths, centerpieces from the current collection,
+  octagon backdrop, decor signs, cake table, microphone, and projector. Renter sets up and takes down.
+- Standard decor package: $500 per event. Everything in Base plus basic setup and basic teardown by staff.
+- Premium decor package: $1,000 per event. Everything in Standard plus two planning consultations, full
+  styling and setup, full teardown of decor, tables, and linens, and staff wash the dishes. Renter gathers
+  their own things and takes out the trash.
+- With Base and Standard, renters gather the decor in one spot and staff put it away. White tablecloths are
+  $10 each. Lost or damaged items are billed at replacement cost. No package includes general venue
+  cleaning. (Packages set by owner 2026-12-30.)
 - Alcohol fee when alcohol is served: $200.
 
 Payment and policies:

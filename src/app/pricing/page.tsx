@@ -75,8 +75,9 @@ export default function Pricing() {
             <h2>Optional extras</h2>
             <p>Tables and chairs come with every rental at no extra cost.</p>
             <ul className="check">
-              <li>Basic decor package: {fmtUSD(ADDONS.decor.basic.price)} per event</li>
-              <li>Deluxe Celebration package with staff setup: {fmtUSD(ADDONS.decor.deluxe.price)} per event</li>
+              <li>Base decor package, you set up and take down: {fmtUSD(ADDONS.decor.basic.price)} per event</li>
+              <li>Standard decor package with basic setup and teardown: {fmtUSD(ADDONS.decor.deluxe.price)} per event</li>
+              <li>Premium decor package with full styling, setup, and teardown: {fmtUSD(ADDONS.decor.premium.price)} per event</li>
               <li>White tablecloths: {fmtUSD(ADDONS.whiteTablecloth)} each</li>
               <li>Alcohol fee, when alcohol is served: {fmtUSD(ADDONS.alcohol)}</li>
             </ul>
