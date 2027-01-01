@@ -16,7 +16,7 @@ export interface QuoteInput {
   whiteTablecloths?: number;
   alcohol?: boolean;
   extraHolidays?: ISODate[]; // nights the calendar marks as holiday rate
-  busy?: ISODate[]; // booked nights, for the gap-night rule
+  busy?: ISODate[]; // booked nights: they can't be requested, and they set the gap-night rule
   adjustments?: LineItem[]; // owner-only discounts or extras
 }
 export interface Quote {
@@ -87,6 +87,7 @@ export function quote(q: QuoteInput, today?: ISODate): Quote {
   const notes: string[] = [];
   const lines: LineItem[] = [];
   let nights: Night[] = [];
+  const busy = new Set(q.busy ?? []);
 
   if (q.mode === "overnight") {
     const end = q.end ?? q.start;
@@ -96,7 +97,6 @@ export function quote(q: QuoteInput, today?: ISODate): Quote {
     else {
       nights = nightsBetween(q.start, end).map((d) => nightInfo(d, q.extraHolidays));
       // Peak minimum is waived close to arrival, or when the stay exactly fills a gap between bookings.
-      const busy = new Set(q.busy ?? []);
       const lastMinute = !!today && diffDays(today, q.start) <= RATES.peakLastMinuteDays;
       const gapFill = busy.has(addDays(q.start, -1)) && busy.has(end);
       const min = minNightsFor(nights, lastMinute || gapFill);
@@ -108,6 +108,8 @@ export function quote(q: QuoteInput, today?: ISODate): Quote {
             : "Off-season weekend stays (Friday through Sunday nights)"; // only if offWeekend is raised above 1 again
         problems.push(`${why} have a ${min}-night minimum.`);
       }
+      // Also catches dates that arrive in a link (the home page search), which skip the calendar.
+      if (nights.some((x) => busy.has(x.date))) problems.push(n > 1 ? "Some of those nights are already booked." : "That night is already booked.");
       const groups = new Map<string, { count: number; rate: number }>();
       for (const x of nights) {
         const label = `${x.season === "peak" ? "Peak" : "Off-season"} ${x.kind === "holiday" ? "holiday night" : x.kind === "weekend" ? "weekend night" : "weeknight"}`;
@@ -122,6 +124,7 @@ export function quote(q: QuoteInput, today?: ISODate): Quote {
   } else {
     const h = Math.ceil(q.hours ?? 0);
     if (!hourlyAllowed(q.start)) problems.push("Hourly rentals are available any day from October through April, except holidays.");
+    if (busy.has(q.start)) problems.push("That date is already booked.");
     if (h < 1) problems.push("Choose how many hours you need.");
     if (h > 12) problems.push("For more than 12 hours, an overnight stay is usually the better value.");
     if (h >= 1) lines.push({ label: `Hourly rental (${h} hour${h > 1 ? "s" : ""})`, amount: hourlyPrice(h) });
