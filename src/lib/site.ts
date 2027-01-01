@@ -34,9 +34,11 @@ export const SITE = {
   // Cloudflare Turnstile site key (public). Empty = no captcha shown and none sent.
   // The matching secret lives only in the Apps Script's Script Properties (TURNSTILE_SECRET).
   turnstileSiteKey: "0x4AAAAAAG8wkZjGSczGurzk",
-  // Optional public read-only availability feed returning {ok, events:[{allDay,start,end,kind}]}.
-  // Leave empty and the booking calendar falls back to "we confirm by hand".
-  availabilityEndpoint: process.env.NEXT_PUBLIC_AVAILABILITY_URL ?? "",
+  // Public read-only feed of busy dates (voice-assistant/calendar-apps-script): {ok, events:[{allDay,start,end,kind}]}.
+  // It returns times only, never event names. If it can't be reached, or this is empty, the booking calendar
+  // falls back to "we confirm by hand". The Apps Script deployment must allow access to "Anyone".
+  availabilityEndpoint: process.env.NEXT_PUBLIC_AVAILABILITY_URL ??
+    "https://script.google.com/macros/s/AKfycbyIDlI75smlerwJk4FdykGOJXOfAu-D7HTrBhSng3ARrMY2_8Qxroa3nJb68eRMY15Rsg/exec",
   checkIn: "3:00 p.m.",
   checkOutDefault: "11:00 a.m.",
 };

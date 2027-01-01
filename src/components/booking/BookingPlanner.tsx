@@ -25,10 +25,10 @@ interface Details {
   alcohol: "" | "Yes" | "No";
   tour: boolean;
 }
-interface Contact { name: string; email: string; phone: string; street: string; city: string; state: string; zip: string; found: string; message: string; newsletter: boolean }
+interface Contact { name: string; email: string; phone: string; found: string; message: string; newsletter: boolean }
 
 const emptyDetails: Details = { eventType: EVENT_TYPES[0], overnight: "", maxGuests: "", spaces: [], decor: "none", tablecloths: "", alcohol: "", tour: false };
-const emptyContact: Contact = { name: "", email: "", phone: "", street: "", city: "", state: "ID", zip: "", found: "Google", message: "", newsletter: false };
+const emptyContact: Contact = { name: "", email: "", phone: "", found: "Google", message: "", newsletter: false };
 
 export function BookingPlanner() {
   const t0 = useRef(Date.now());
@@ -92,7 +92,6 @@ export function BookingPlanner() {
 
   async function send() {
     if (!c.name.trim() || !validEmail(c.email)) return setStatus({ kind: "err", msg: "Please add your name and a valid email address." });
-    if (!c.street.trim() || !c.city.trim() || !c.state.trim() || !c.zip.trim()) return setStatus({ kind: "err", msg: "Please add your mailing address. It goes on the rental agreement." });
     if (!agree) return setStatus({ kind: "err", msg: "Please check the box to confirm you understand nothing is booked until the agreement is signed." });
     if (!q || !start) return;
     setStatus({ kind: "sending", msg: "Sending your request..." });
@@ -120,10 +119,6 @@ export function BookingPlanner() {
         addons: ADDONS.decor[d.decor].formValue,
         alcohol: d.alcohol,
         found_us: c.found,
-        street: c.street.trim(),
-        city: c.city.trim(),
-        state: c.state.trim(),
-        zip: c.zip.trim(),
         message: msg,
         newsletter: c.newsletter ? "yes" : undefined,
         check_out_date: mode === "overnight" ? end : start,
@@ -212,7 +207,7 @@ export function BookingPlanner() {
               {!datesOk && !(mode === "hourly" && start && !hourlyAllowed(start)) && (
                 <p className="notice warn small" role="status" style={{ margin: 0 }}>
                   {q?.problems.length
-                    ? <>{q.problems.join(" ")} Pick a different check-out date, or call or text {SITE.phone}.</>
+                    ? <>{q.problems.join(" ")} Pick different dates, or call or text {SITE.phone}.</>
                     : start && mode === "overnight"
                       ? "Now tap your check-out date on the calendar."
                       : "Tap your arrival date on the calendar to get started."}
@@ -242,7 +237,7 @@ export function BookingPlanner() {
               </div>
               {Number(d.overnight) > 40 && <p className="notice small">The Burland sleeps 40+. Tell us your exact count and we&apos;ll help you plan beds by household.</p>}
               {maxGuests > SITE.maxInBuilding && <p className="notice warn small">The building holds up to {SITE.maxInBuilding} guests at one time. Call or text {SITE.phone} and we&apos;ll talk through options.</p>}
-              {d.eventType === "Wedding" && maxGuests > SITE.weddingSeats && maxGuests <= SITE.maxInBuilding && <p className="notice small">Seating is for {SITE.weddingSeats}. Up to {SITE.maxInBuilding} can be in the building for a standing reception.</p>}
+              {maxGuests > SITE.weddingSeats && maxGuests <= SITE.maxInBuilding && <p className="notice small">Seating is for {SITE.weddingSeats}. Up to {SITE.maxInBuilding} can be in the building at one time.</p>}
               <div className="field">
                 <span className="legend">Spaces you&apos;re most excited about (optional)</span>
                 <div className="choice">
@@ -287,12 +282,6 @@ export function BookingPlanner() {
                 <label className="field"><span>Phone</span><input type="tel" autoComplete="tel" value={c.phone} onChange={(e) => setc("phone", e.target.value)} /></label>
               </div>
               <label className="field"><span>Email *</span><input type="email" autoComplete="email" value={c.email} onChange={(e) => setc("email", e.target.value)} required /></label>
-              <label className="field"><span>Mailing address *</span><input autoComplete="street-address" value={c.street} onChange={(e) => setc("street", e.target.value)} required /></label>
-              <div className="three">
-                <label className="field"><span>City *</span><input autoComplete="address-level2" value={c.city} onChange={(e) => setc("city", e.target.value)} required /></label>
-                <label className="field"><span>State *</span><input autoComplete="address-level1" value={c.state} onChange={(e) => setc("state", e.target.value)} required /></label>
-                <label className="field"><span>ZIP *</span><input autoComplete="postal-code" inputMode="numeric" value={c.zip} onChange={(e) => setc("zip", e.target.value)} required /></label>
-              </div>
               <label className="field">
                 <span>How did you find us?</span>
                 <select value={c.found} onChange={(e) => setc("found", e.target.value)}>{FOUND_US.map((f) => <option key={f}>{f}</option>)}</select>

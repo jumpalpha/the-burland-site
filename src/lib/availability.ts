@@ -20,14 +20,29 @@ export function parseEvents(events: { allDay: boolean; start: string; end: strin
   return { busy, holidays };
 }
 
-export async function loadAvailability(from: ISODate, to: ISODate): Promise<Availability> {
-  if (!SITE.availabilityEndpoint) return { live: false, busy: new Set(), holidays: new Set() };
+// The calendar script refuses more than 400 days at once, so a long range is read in pieces.
+const CHUNK_DAYS = 365;
+export function dateChunks(from: ISODate, to: ISODate): [ISODate, ISODate][] {
+  const out: [ISODate, ISODate][] = [];
+  for (let a = from; a <= to; a = addDays(a, CHUNK_DAYS + 1)) {
+    const b = addDays(a, CHUNK_DAYS);
+    out.push([a, b < to ? b : to]);
+  }
+  return out;
+}
+
+export async function loadAvailability(from: ISODate, to: ISODate, endpoint = SITE.availabilityEndpoint): Promise<Availability> {
+  const none = { live: false, busy: new Set<ISODate>(), holidays: new Set<ISODate>() };
+  if (!endpoint) return none;
   try {
-    const r = await fetch(`${SITE.availabilityEndpoint}${SITE.availabilityEndpoint.includes("?") ? "&" : "?"}from=${from}&to=${to}`);
-    const j = await r.json();
-    if (!j.ok || !Array.isArray(j.events)) throw new Error("bad");
-    return { live: true, ...parseEvents(j.events) };
+    const parts = await Promise.all(dateChunks(from, to).map(async ([a, b]) => {
+      const r = await fetch(`${endpoint}${endpoint.includes("?") ? "&" : "?"}from=${a}&to=${b}`);
+      const j = await r.json();
+      if (!j.ok || !Array.isArray(j.events)) throw new Error("bad");
+      return j.events;
+    }));
+    return { live: true, ...parseEvents(parts.flat()) };
   } catch {
-    return { live: false, busy: new Set(), holidays: new Set() };
+    return none;
   }
 }
