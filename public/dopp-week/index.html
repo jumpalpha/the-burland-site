@@ -150,6 +150,29 @@ textarea#goals{width:100%;min-height:92px;border:1px solid var(--line);border-ra
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 84px);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:.88rem;z-index:30}
 @media (prefers-reduced-motion:no-preference){.item,.check{transition:opacity .15s,background .15s}}
 
+/* goals + accomplishments view */
+.tabs{display:flex;gap:4px;background:var(--sunk);border-radius:999px;padding:4px;margin-top:10px;max-width:420px}
+.tabs button{flex:1;border:none;background:none;border-radius:999px;padding:8px 12px;font-weight:700;font-size:.92rem;color:var(--muted)}
+.tabs button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.16)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;min-width:0}
+.stat b{display:block;font-family:var(--display);font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.8rem;color:var(--muted)}
+.gcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.gcols{grid-template-columns:minmax(0,1fr);gap:16px}}
+.gl{list-style:none;margin:0;padding:0}
+.gl .item{--c:var(--accent);margin:8px 0}
+.gl .win{--c:var(--play)}
+.gmain{flex:1;min-width:0}
+.gmain .ibody{display:block;width:100%}
+.prog{display:flex;align-items:center;gap:8px;margin-top:8px}
+.prog .track{flex:1;min-width:0;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.prog .fill{height:100%;border-radius:4px;background:var(--c)}
+.prog .num{font-size:.82rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:45%}
+.step{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-weight:700;line-height:1}
+.late{color:var(--must);font-weight:700}
+.mon{font-family:var(--body);font-size:.85rem;color:var(--muted);margin:14px 0 4px}
+
 html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0}
 [hidden]{display:none!important}
@@ -170,12 +193,21 @@ body{margin:0}
         <h1>Alan &amp; Milly's Week</h1>
         <div class="sub">Work, play, and the things that need doing</div>
       </div>
-      <div class="weeknav">
+      <div class="weeknav" id="yearNav" hidden>
+        <button class="iconbtn" id="prevYr" aria-label="Previous year">‹</button>
+        <div class="range" id="yearLbl" style="min-width:4em"></div>
+        <button class="iconbtn" id="nextYr" aria-label="Next year">›</button>
+      </div>
+      <div class="weeknav" id="weekNav">
         <button class="iconbtn" id="prevWk" aria-label="Previous week">‹</button>
         <div class="range" id="range">—</div>
         <button class="iconbtn" id="nextWk" aria-label="Next week">›</button>
         <button class="ghost" id="thisWk">This week</button>
       </div>
+    </div>
+    <div class="tabs" role="group" aria-label="View">
+      <button data-view="week" aria-pressed="true">Our week</button>
+      <button data-view="goals" aria-pressed="false">Year goals</button>
     </div>
     <div class="filters" role="group" aria-label="Show items for">
       <span class="lbl">Showing</span>
@@ -185,7 +217,16 @@ body{margin:0}
     </div>
   </header>
 
-  <div class="grid">
+  <div id="goalsView" hidden>
+    <div id="gBanner"></div>
+    <div class="stats" id="gStats"></div>
+    <div class="gcols">
+      <section class="panel"><h2>Goals <button class="addday" data-act="gadd" data-kind="goal">+ Add goal</button></h2><ul class="gl" id="gGoals"></ul></section>
+      <section class="panel"><h2>Accomplishments <button class="addday" data-act="gadd" data-kind="win">+ Add one</button></h2><div id="gWins"></div></section>
+    </div>
+  </div>
+
+  <div class="grid" id="weekView">
     <section class="main" id="week" aria-label="Week plan">
       <div class="loading">Loading your plan…</div>
     </section>
@@ -262,6 +303,33 @@ body{margin:0}
   </form>
 </div>
 
+<div class="scrim" id="gScrim" hidden>
+  <form class="sheet" id="gSheet" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+    <h2 id="gTitle"></h2>
+    <div class="field"><label for="g-title" id="gWhat">Goal</label><input class="in" id="g-title" required maxlength="140"></div>
+    <div class="field"><span class="flabel">Who</span><div class="seg">
+      <input type="radio" name="gwho" id="gw-orion" value="orion"><label for="gw-orion">Alan</label>
+      <input type="radio" name="gwho" id="gw-milly" value="milly"><label for="gw-milly">Milly</label>
+      <input type="radio" name="gwho" id="gw-both" value="both"><label for="gw-both">Both</label>
+    </div></div>
+    <div class="field"><label for="g-area">Area</label><select class="in" id="g-area"></select></div>
+    <div id="gGoalOnly">
+      <div class="row2">
+        <div class="field"><label for="g-target">Target number</label><input class="in" id="g-target" type="number" inputmode="decimal" min="0" step="any" placeholder="Optional"></div>
+        <div class="field"><label for="g-unit">Of what</label><input class="in" id="g-unit" maxlength="24" placeholder="books, miles, dates"></div>
+      </div>
+      <div class="field" id="gCountF"><label for="g-count">Progress so far</label><input class="in" id="g-count" type="number" inputmode="decimal" min="0" step="any"></div>
+    </div>
+    <div class="field"><label for="g-date" id="gDateL"></label><input class="in" id="g-date" type="date"></div>
+    <div class="field"><label for="g-note">Note (optional)</label><textarea class="in" id="g-note" rows="3" maxlength="1000"></textarea></div>
+    <div class="actions">
+      <button type="button" class="danger" id="gDel" hidden>Delete</button><span style="flex:1"></span>
+      <button type="button" class="secondary" id="gCancel">Cancel</button><button type="submit" class="primary">Save</button>
+    </div>
+    <div class="confirm" id="gConfirm" hidden><div>Delete this for both of you?</div><div class="btns"><button type="button" class="danger" id="gYes">Delete</button><button type="button" class="secondary" id="gNo">Keep</button></div></div>
+  </form>
+</div>
+
 <div class="toast" id="toast" hidden></div>
 
 
@@ -305,6 +373,7 @@ let olStart=thisMon;
 let whoF='all';
 let items=[];let loaded=false;let pass=null;let pending=0;
 let editing=null;
+let view='week',gYear=Math.max(2027,today.getFullYear()),gEdit=null;
 
 function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,2200)}
 function lsGet(k){try{return localStorage.getItem(k)}catch(_){return null}}
@@ -335,6 +404,7 @@ async function refresh(force){
   try{const rows=await rpc('planner_list',{});if(pending&&!force)return;
     items=(rows||[]).map(r=>({id:r.id,...r.data}));loaded=true;offline=false;
     if(!$('#scrim').hidden&&editing&&!items.find(x=>x.id===editing.id))closeSheet();
+    if(gEdit&&gEdit.id&&!items.find(x=>x.id===gEdit.id))closeG();
     render()}
   catch(e){if(e.bad){lock('Enter the passcode to open the planner.');return}
     offline=true;loaded=true;render()}}
@@ -342,7 +412,7 @@ async function refresh(force){
 // ---------- occurrences ----------
 function whoOk(it){return whoF==='all'||it.who===whoF||it.who==='both'}
 function occ(ds){const d=parse(ds),wd=d.getDay();const out=[];
-  for(const it of items){if(!it.date||!whoOk(it))continue;
+  for(const it of items){if(it.kind||!it.date||!whoOk(it))continue;
     if(it.repeat==='weekly'){const s=parse(it.date);if(s<=d&&s.getDay()===wd&&!(it.skip||[]).includes(ds))out.push({it,ds,done:(it.doneOn||[]).includes(ds)})}
     else if(it.date===ds)out.push({it,ds,done:!!it.done})}
   return out.sort((a,b)=>(a.done-b.done)||((b.it.pri?1:0)-(a.it.pri?1:0))||((a.it.time||'99')<(b.it.time||'99')?-1:(a.it.time||'99')>(b.it.time||'99')?1:0)||String(a.it.title).localeCompare(b.it.title))}
@@ -367,7 +437,7 @@ function render(){
   if(!loaded){w.innerHTML='<div class="loading">Loading your plan…</div>'}
   else{let h='';
     if(offline)h+='<div class="banner"><b>Can\'t reach the planner right now.</b> Showing the last copy loaded. It will update when the connection comes back.</div>';
-    else if(!items.length)h+='<div class="banner"><b>Your plan is empty.</b> Tap <b>+ Add</b> on any day for an appointment, game, shift or chore. Use the task pile for to-dos that don\'t have a day yet.</div>';
+    else if(!items.some(x=>!x.kind))h+='<div class="banner"><b>Your plan is empty.</b> Tap <b>+ Add</b> on any day for an appointment, game, shift or chore. Use the task pile for to-dos that don\'t have a day yet.</div>';
     for(let i=0;i<7;i++){const d=addDays(focus,i),ds=ymd(d),list=occ(ds),isT=ds===todayS;
       h+='<article class="day'+(isT?' today':'')+'"><div class="dayhead"><h3>'+DAYS[d.getDay()]+'<span class="date">'+shortDate(d)+'</span></h3><div style="display:flex;gap:8px;align-items:center">'+(isT?'<span class="pill today">Today</span>':'')+'<button class="addday" data-act="add" data-ds="'+ds+'">+ Add</button></div></div>'+
        (list.length?'<ul class="list">'+list.map(itemHTML).join('')+'</ul>':'<div class="empty">Nothing planned</div>')+'</article>'}
@@ -380,10 +450,11 @@ function render(){
       o+='<span class="olcell'+(ds===todayS?' today':'')+'">'+(l.length?'<span class="n">'+l.length+'</span>':'')+bars+'</span>'}
     o+='</button>'}
   $('#outlook').innerHTML=o;
-  const pile=items.filter(it=>!it.date&&whoOk(it)).sort((a,b)=>(!!a.done-!!b.done)||((b.pri?1:0)-(a.pri?1:0))||(a.createdAt||0)-(b.createdAt||0));
+  const pile=items.filter(it=>!it.kind&&!it.date&&whoOk(it)).sort((a,b)=>(!!a.done-!!b.done)||((b.pri?1:0)-(a.pri?1:0))||(a.createdAt||0)-(b.createdAt||0));
   $('#pile').innerHTML=pile.length?pile.map(it=>itemHTML({it,ds:'',done:!!it.done})).join(''):'<li class="empty" style="padding:4px 0">'+(loaded?'Nothing waiting. Nice.':'')+'</li>';
   $('#clearDone').hidden=!pile.some(it=>it.done);
-  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.who===whoF))}
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.who===whoF));
+  renderGoals()}
 
 // ---------- week nav ----------
 function setFocus(m){focus=m;const end=addDays(olStart,21);if(m<olStart)olStart=m;else if(m>end)olStart=addDays(m,-21);render();loadGoals()}
@@ -403,8 +474,8 @@ function toggle(id,ds){const it=items.find(x=>x.id===id);if(!it)return;
     d=d.includes(ds)?d.filter(x=>x!==ds):[...d,ds];return store.set(id,{...bodyOf(it),doneOn:d})}
   return store.set(id,{...bodyOf(it),done:!it.done})}
 
-$('#clearDone').onclick=async()=>{const done=items.filter(it=>!it.date&&it.done&&whoOk(it));for(const it of done)await store.del(it.id);toast('Cleared '+done.length+' finished')};
-$('#fab').onclick=()=>{const ds=(ymd(focus)===ymd(thisMon))?todayS:ymd(focus);openSheet(null,ds)};
+$('#clearDone').onclick=async()=>{const done=items.filter(it=>!it.kind&&!it.date&&it.done&&whoOk(it));for(const it of done)await store.del(it.id);toast('Cleared '+done.length+' finished')};
+$('#fab').onclick=()=>{if(view==='goals'){openG('goal');return}const ds=(ymd(focus)===ymd(thisMon))?todayS:ymd(focus);openSheet(null,ds)};
 $('#addPile').onclick=()=>openSheet(null,'',true);
 
 // ---------- sheet ----------
@@ -460,6 +531,90 @@ async function saveGoals(key,text){if(lastSaved[key]===text)return;
 $('#goals').addEventListener('input',()=>{$('#goalsSaved').textContent='…';clearTimeout(goalsTimer);const k=goalsKey;goalsTimer=setTimeout(()=>{goalsTimer=null;saveGoals(k,$('#goals').value)},900)});
 $('#goals').addEventListener('blur',()=>{if(goalsTimer){clearTimeout(goalsTimer);goalsTimer=null;saveGoals(goalsKey,$('#goals').value)}});
 
+// ---------- year goals + accomplishments ----------
+// Stored in the same table as plan items, marked with kind. date:'goals' keeps them out of
+// the days and the task pile on a phone still running an older copy of this page.
+const AREAS=['Faith','Family','Marriage','Health','Home','Money','Work','Learning','Fun','Other'];
+$('#g-area').innerHTML=AREAS.map(a=>'<option>'+a+'</option>').join('');
+const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>0?Math.round(n*100)/100:0};
+function setView(v){view=v;const g=v==='goals';$('#goalsView').hidden=!g;$('#weekView').hidden=g;$('#yearNav').hidden=!g;$('#weekNav').hidden=g;
+  $('#fab').textContent=g?'+ Goal':'+ Add';
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
+  try{history.replaceState(null,'',g?'#goals':location.pathname+location.search)}catch(_){}
+  window.scrollTo(0,0);render()}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+window.addEventListener('hashchange',()=>setView(location.hash==='#goals'?'goals':'week'));
+$('#prevYr').onclick=()=>{gYear--;render()};
+$('#nextYr').onclick=()=>{gYear++;render()};
+
+const doneDay=it=>(it.kind==='win'?it.when:it.doneAt)||'';
+function gMeta(it){let m='<span class="tag">'+WHO[it.who||'both']+'</span><span>'+esc(it.area||'Other')+'</span>';
+  if(it.kind==='goal'&&it.done)m+='<span>Goal reached</span>';
+  const d=it.kind==='goal'&&!it.done?it.due:doneDay(it);
+  if(d)m+=(it.kind==='goal'&&!it.done)?'<span'+(d<todayS?' class="late"':'')+'>'+(d<todayS?'Was due ':'By ')+shortDate(parse(d))+'</span>':'<span>'+shortDate(parse(d))+'</span>';
+  return m}
+function gHTML(it){const goal=it.kind==='goal',c=it.count||0;
+  let h='<li class="item'+(goal&&!it.done?'':' win')+'">';
+  if(goal)h+='<button class="check" data-act="gdone" data-id="'+it.id+'" aria-label="'+(it.done?'Move back to goals: ':'Mark accomplished: ')+esc(it.title)+'"'+(it.done?' style="background:var(--c)"':'')+'><svg viewBox="0 0 16 16"'+(it.done?' style="opacity:1"':'')+'><path d="M3 8.5l3.2 3L13 4.5"/></svg></button>';
+  h+='<div class="gmain"><button class="ibody" data-act="gedit" data-id="'+it.id+'"><div class="t">'+esc(it.title)+'</div><div class="meta">'+gMeta(it)+'</div>'+(it.note?'<div class="note" style="white-space:pre-line">'+esc(it.note)+'</div>':'')+'</button>';
+  if(goal&&!it.done&&it.target)h+='<div class="prog">'+(it.target>=500?'':'<button class="step" data-act="gstep" data-n="-1" data-id="'+it.id+'" aria-label="One less: '+esc(it.title)+'">−</button>')+'<div class="track"><div class="fill" style="width:'+Math.min(100,c/it.target*100)+'%"></div></div><span class="num">'+c+' of '+it.target+(it.unit?' '+esc(it.unit):'')+'</span>'+(it.target>=500?'<button class="ghost" data-act="gamt" data-id="'+it.id+'">Update</button>':'<button class="step" data-act="gstep" data-n="1" data-id="'+it.id+'" aria-label="One more: '+esc(it.title)+'">+</button>')+'</div>';
+  return h+'</div></li>'}
+function renderGoals(){
+  $('#yearLbl').textContent=gYear;
+  const all=items.filter(it=>it.kind&&it.year===gYear&&whoOk(it));
+  const open=all.filter(it=>it.kind==='goal'&&!it.done).sort((a,b)=>((a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:0)||(a.createdAt||0)-(b.createdAt||0));
+  const wins=all.filter(it=>it.kind==='win'||it.done).sort((a,b)=>doneDay(a)<doneDay(b)?1:doneDay(a)>doneDay(b)?-1:(b.createdAt||0)-(a.createdAt||0));
+  const reached=wins.filter(it=>it.kind==='goal').length;
+  $('#gBanner').innerHTML=offline?'<div class="banner" style="margin-bottom:16px"><b>Can\'t reach the planner right now.</b> Showing the last copy loaded.</div>':'';
+  $('#gStats').innerHTML=[[open.length,'in progress'],[reached,reached===1?'goal reached':'goals reached'],[wins.length,'total wins']].map(x=>'<div class="stat"><b>'+(loaded?x[0]:'–')+'</b><span>'+x[1]+'</span></div>').join('');
+  $('#gGoals').innerHTML=!loaded?'<li class="empty">Loading…</li>':open.length?open.map(gHTML).join(''):'<li class="empty">No open goals for '+gYear+'. Tap + Add goal to write one down.</li>';
+  let h='',cur=null;
+  for(const it of wins){const d=doneDay(it),m=d?parse(d).toLocaleString('en-US',{month:'long',year:'numeric'}):'No date';
+    if(m!==cur){if(cur!==null)h+='</ul>';h+='<h3 class="mon">'+m+'</h3><ul class="gl">';cur=m}h+=gHTML(it)}
+  $('#gWins').innerHTML=h?h+'</ul>':'<div class="empty">'+(loaded?'Goals you check off land here. You can also add anything you\'re proud of.':'')+'</div>'}
+
+// Saves run one at a time so quick taps on + can't arrive out of order.
+let gQueue=Promise.resolve();
+function gSet(id,o){const i=items.findIndex(x=>x.id===id);if(i>=0)items[i]={id,...o};else items.push({id,...o});render();
+  return write(()=>gQueue=gQueue.catch(()=>{}).then(()=>rpc('planner_save',{item_id:id,item:o})))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='gadd'){openG(b.dataset.kind);return}
+  if(!['gedit','gdone','gstep','gamt'].includes(a))return;
+  const it=items.find(x=>x.id===b.dataset.id);if(!it)return;
+  if(a==='gedit')openG(it.kind,it);
+  else if(a==='gamt'){openG(it.kind,it);setTimeout(()=>{$('#g-count').focus();$('#g-count').select()},60)}
+  else if(a==='gdone'){const done=!it.done;gSet(it.id,{...bodyOf(it),done,doneAt:done?ymd(new Date()):''});toast(done?'Accomplished! Nice work.':'Moved back to goals')}
+  else{const c=Math.max(0,Math.round(((it.count||0)+Number(b.dataset.n))*100)/100);gSet(it.id,{...bodyOf(it),count:c});
+    if(c>=it.target&&(it.count||0)<it.target)toast('Target reached! Tap the circle to check it off.')}});
+
+function openG(kind,it){gEdit={kind,id:it?it.id:null};const goal=kind==='goal';
+  $('#gTitle').textContent=it?(goal?'Edit goal':'Edit accomplishment'):(goal?'New goal for '+gYear:'Add an accomplishment');
+  $('#gWhat').textContent=goal?'Goal':'What happened';
+  $('#g-title').value=it?it.title:'';setRadio('gwho',it?it.who||'both':(whoF==='all'?'both':whoF));$('#g-area').value=it?it.area||'Other':'Family';
+  $('#gGoalOnly').hidden=!goal;$('#g-target').value=it&&it.target||'';$('#g-unit').value=it&&it.unit||'';$('#g-count').value=it&&it.count||'';
+  $('#gCountF').hidden=!it;
+  $('#gDateL').textContent=!goal?'When':it&&it.done?'Accomplished on':'Target date (optional)';
+  $('#g-date').value=it?(goal&&!it.done?it.due||'':doneDay(it)):(goal?'':gYear===today.getFullYear()?todayS:'');
+  $('#g-note').value=it?it.note||'':'';$('#gDel').hidden=!it;$('#gConfirm').hidden=true;
+  $('#gScrim').hidden=false;setTimeout(()=>$('#g-title').focus(),30)}
+function closeG(){$('#gScrim').hidden=true;gEdit=null}
+$('#gCancel').onclick=closeG;
+$('#gScrim').addEventListener('click',e=>{if(e.target.id==='gScrim')closeG()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gEdit)closeG()});
+$('#gSheet').addEventListener('submit',e=>{e.preventDefault();if(!gEdit)return;
+  const title=$('#g-title').value.trim();if(!title){$('#g-title').focus();return}
+  const{kind,id}=gEdit,old=id?items.find(x=>x.id===id):null,goal=kind==='goal',d=$('#g-date').value;
+  if(!goal&&!d){$('#g-date').focus();toast('Pick the day it happened');return}
+  const o={...(old?bodyOf(old):{kind,year:gYear,date:'goals',done:false,createdAt:Date.now()}),title,
+    who:document.querySelector('input[name=gwho]:checked').value,area:$('#g-area').value,note:$('#g-note').value.trim()};
+  if(goal){o.target=num($('#g-target').value);o.unit=$('#g-unit').value.trim();o.count=num($('#g-count').value);if(o.done)o.doneAt=d;else o.due=d}
+  else{o.when=d;o.year=parse(d).getFullYear()}
+  closeG();gSet(id||uuid(),o);
+  toast(!goal&&o.year!==gYear?'Saved under '+o.year:'Saved')});
+$('#gDel').onclick=()=>{$('#gConfirm').hidden=false;$('#gConfirm').scrollIntoView({block:'nearest'})};
+$('#gNo').onclick=()=>{$('#gConfirm').hidden=true};
+$('#gYes').onclick=()=>{const id=gEdit&&gEdit.id;closeG();if(id){store.del(id);toast('Deleted')}};
+
 // ---------- passcode ----------
 function lock(msg){pass=null;lsSet(PASS_KEY,null);$('#lockMsg').textContent=msg||'';$('#lock').hidden=false;setTimeout(()=>$('#lockInput').focus(),30)}
 $('#lockForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('#lockInput').value.trim().toLowerCase();if(!v)return;
@@ -477,7 +632,7 @@ function start(){goalsKey=null;refresh();loadGoals();clearInterval(pollT);pollT=
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&pass){
   const n=new Date();if(ymd(n)!==todayS){today=n;todayS=ymd(n);thisMon=mondayOf(n)}refresh();loadGoals(true)}});
 whoF=lsGet('dopp-week-who')||'all';
-render();
+setView(location.hash==='#goals'?'goals':'week');
 pass=lsGet(PASS_KEY);
 if(pass)start();else lock('');
 })();
