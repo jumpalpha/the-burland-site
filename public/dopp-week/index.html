@@ -170,6 +170,16 @@ textarea#goals{width:100%;min-height:92px;border:1px solid var(--line);border-ra
 .prog .fill{height:100%;border-radius:4px;background:var(--c)}
 .prog .num{font-size:.82rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:45%}
 .step{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-weight:700;line-height:1}
+.cal{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-weight:700;font-size:.92rem;text-align:center}
+.calhead small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+.calhead .step:disabled{opacity:.3}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.calgrid span{font-size:.7rem;color:var(--muted)}
+.cd{border:none;background:none;border-radius:8px;height:38px;padding:0;font-size:.9rem;font-variant-numeric:tabular-nums;min-width:0}
+.cd:disabled{color:var(--muted);opacity:.45;cursor:default}
+.cd.now{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.cd[aria-pressed="true"]{background:var(--c);color:var(--surface);font-weight:700}
 .late{color:var(--must);font-weight:700}
 .mon{font-family:var(--body);font-size:.85rem;color:var(--muted);margin:14px 0 4px}
 
@@ -320,6 +330,7 @@ body{margin:0}
       </div>
       <div class="field" id="gCountF"><label for="g-count">Progress so far</label><input class="in" id="g-count" type="number" inputmode="decimal" min="0" step="any"></div>
     </div>
+    <div class="toggles" id="gCalF"><label class="tog"><input type="checkbox" id="g-cal"> Mark the days on a calendar</label></div>
     <div class="field"><label for="g-date" id="gDateL"></label><input class="in" id="g-date" type="date"></div>
     <div class="field"><label for="g-note">Note (optional)</label><textarea class="in" id="g-note" rows="3" maxlength="1000"></textarea></div>
     <div class="actions">
@@ -557,8 +568,20 @@ function gHTML(it){const goal=it.kind==='goal',c=it.count||0;
   let h='<li class="item'+(goal&&!it.done?'':' win')+'">';
   if(goal)h+='<button class="check" data-act="gdone" data-id="'+it.id+'" aria-label="'+(it.done?'Move back to goals: ':'Mark accomplished: ')+esc(it.title)+'"'+(it.done?' style="background:var(--c)"':'')+'><svg viewBox="0 0 16 16"'+(it.done?' style="opacity:1"':'')+'><path d="M3 8.5l3.2 3L13 4.5"/></svg></button>';
   h+='<div class="gmain"><button class="ibody" data-act="gedit" data-id="'+it.id+'"><div class="t">'+esc(it.title)+'</div><div class="meta">'+gMeta(it)+'</div>'+(it.note?'<div class="note" style="white-space:pre-line">'+esc(it.note)+'</div>':'')+'</button>';
-  if(goal&&!it.done&&it.target)h+='<div class="prog">'+(it.target>=500?'':'<button class="step" data-act="gstep" data-n="-1" data-id="'+it.id+'" aria-label="One less: '+esc(it.title)+'">−</button>')+'<div class="track"><div class="fill" style="width:'+Math.min(100,c/it.target*100)+'%"></div></div><span class="num">'+c+' of '+it.target+(it.unit?' '+esc(it.unit):'')+'</span>'+(it.target>=500?'<button class="ghost" data-act="gamt" data-id="'+it.id+'">Update</button>':'<button class="step" data-act="gstep" data-n="1" data-id="'+it.id+'" aria-label="One more: '+esc(it.title)+'">+</button>')+'</div>';
+  if(goal&&!it.done&&it.target)h+='<div class="prog">'+(it.target>=500||it.cal?'':'<button class="step" data-act="gstep" data-n="-1" data-id="'+it.id+'" aria-label="One less: '+esc(it.title)+'">−</button>')+'<div class="track"><div class="fill" style="width:'+Math.min(100,c/it.target*100)+'%"></div></div><span class="num">'+c+' of '+it.target+(it.unit?' '+esc(it.unit):'')+'</span>'+(it.cal?'<button class="ghost" data-act="gcal" data-id="'+it.id+'" aria-expanded="'+!!calOpen[it.id]+'">Calendar</button>':it.target>=500?'<button class="ghost" data-act="gamt" data-id="'+it.id+'">Update</button>':'<button class="step" data-act="gstep" data-n="1" data-id="'+it.id+'" aria-label="One more: '+esc(it.title)+'">+</button>')+'</div>';
+  if(goal&&it.cal&&it.done)h+='<div class="prog"><span class="num">'+c+(it.unit?' '+esc(it.unit):'')+'</span><button class="ghost" data-act="gcal" data-id="'+it.id+'" aria-expanded="'+!!calOpen[it.id]+'">Calendar</button></div>';
+  if(goal&&it.cal&&calOpen[it.id])h+=calHTML(it);
   return h+'</div></li>'}
+// Marked days are kept as 'MMDD' within the goal's year, so a full year fits in one saved item.
+// count can be higher than the marked days if some were counted without a date.
+let calOpen={};
+function calHTML(it){const m=calOpen[it.id]-1,y=it.year,log=it.log||[],first=new Date(y,m,1),n=new Date(y,m+1,0).getDate();
+  const mk=pad(m+1),k=log.filter(x=>x.slice(0,2)===mk).length;
+  const nav=(d,l)=>'<button class="step" data-act="gcalm" data-n="'+d+'" data-id="'+it.id+'" aria-label="'+l+'"'+(m+d<0||m+d>11?' disabled':'')+'>'+(d<0?'‹':'›')+'</button>';
+  let h='<div class="cal"><div class="calhead">'+nav(-1,'Previous month')+'<div>'+first.toLocaleString('en-US',{month:'long'})+' '+y+'<small>'+k+' this month</small></div>'+nav(1,'Next month')+'</div><div class="calgrid">'+['M','T','W','T','F','S','S'].map(x=>'<span>'+x+'</span>').join('')+'<i></i>'.repeat((first.getDay()+6)%7);
+  for(let d=1;d<=n;d++){const ds=y+'-'+mk+'-'+pad(d),on=log.includes(mk+pad(d));
+    h+='<button class="cd'+(ds===todayS?' now':'')+'" data-act="gday" data-id="'+it.id+'" data-d="'+mk+pad(d)+'" aria-pressed="'+on+'" aria-label="'+MON[m]+' '+d+'"'+(ds>todayS&&!on?' disabled':'')+'>'+d+'</button>'}
+  return h+'</div></div>'}
 function renderGoals(){
   $('#yearLbl').textContent=gYear;
   const all=items.filter(it=>it.kind&&it.year===gYear&&whoOk(it));
@@ -579,9 +602,14 @@ function gSet(id,o){const i=items.findIndex(x=>x.id===id);if(i>=0)items[i]={id,.
   return write(()=>gQueue=gQueue.catch(()=>{}).then(()=>rpc('planner_save',{item_id:id,item:o})))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='gadd'){openG(b.dataset.kind);return}
-  if(!['gedit','gdone','gstep','gamt'].includes(a))return;
+  if(!['gedit','gdone','gstep','gamt','gcal','gcalm','gday'].includes(a))return;
   const it=items.find(x=>x.id===b.dataset.id);if(!it)return;
   if(a==='gedit')openG(it.kind,it);
+  else if(a==='gcal'){if(calOpen[it.id])delete calOpen[it.id];else calOpen[it.id]=it.year===today.getFullYear()?today.getMonth()+1:it.year<today.getFullYear()?12:1;render()}
+  else if(a==='gcalm'){calOpen[it.id]=Math.min(12,Math.max(1,calOpen[it.id]+Number(b.dataset.n)));render()}
+  else if(a==='gday'){const log=it.log||[],k=b.dataset.d,on=log.includes(k),c=Math.max(0,(it.count||0)+(on?-1:1));
+    gSet(it.id,{...bodyOf(it),log:on?log.filter(x=>x!==k):[...log,k].sort(),count:c});
+    if(!on&&!it.done&&c>=it.target&&(it.count||0)<it.target)toast('Target reached! Tap the circle to check it off.')}
   else if(a==='gamt'){openG(it.kind,it);setTimeout(()=>{$('#g-count').focus();$('#g-count').select()},60)}
   else if(a==='gdone'){const done=!it.done;gSet(it.id,{...bodyOf(it),done,doneAt:done?ymd(new Date()):''});toast(done?'Accomplished! Nice work.':'Moved back to goals')}
   else{const c=Math.max(0,Math.round(((it.count||0)+Number(b.dataset.n))*100)/100);gSet(it.id,{...bodyOf(it),count:c});
@@ -592,7 +620,7 @@ function openG(kind,it){gEdit={kind,id:it?it.id:null};const goal=kind==='goal';
   $('#gWhat').textContent=goal?'Goal':'What happened';
   $('#g-title').value=it?it.title:'';setRadio('gwho',it?it.who||'both':(whoF==='all'?'both':whoF));$('#g-area').value=it?it.area||'Other':'Family';
   $('#gGoalOnly').hidden=!goal;$('#g-target').value=it&&it.target||'';$('#g-unit').value=it&&it.unit||'';$('#g-count').value=it&&it.count||'';
-  $('#gCountF').hidden=!it;
+  $('#gCountF').hidden=!it;$('#g-cal').checked=!!(it&&it.cal);$('#gCalF').hidden=!goal;
   $('#gDateL').textContent=!goal?'When':it&&it.done?'Accomplished on':'Target date (optional)';
   $('#g-date').value=it?(goal&&!it.done?it.due||'':doneDay(it)):(goal?'':gYear===today.getFullYear()?todayS:'');
   $('#g-note').value=it?it.note||'':'';$('#gDel').hidden=!it;$('#gConfirm').hidden=true;
@@ -607,7 +635,7 @@ $('#gSheet').addEventListener('submit',e=>{e.preventDefault();if(!gEdit)return;
   if(!goal&&!d){$('#g-date').focus();toast('Pick the day it happened');return}
   const o={...(old?bodyOf(old):{kind,year:gYear,date:'goals',done:false,createdAt:Date.now()}),title,
     who:document.querySelector('input[name=gwho]:checked').value,area:$('#g-area').value,note:$('#g-note').value.trim()};
-  if(goal){o.target=num($('#g-target').value);o.unit=$('#g-unit').value.trim();o.count=num($('#g-count').value);if(o.done)o.doneAt=d;else o.due=d}
+  if(goal){o.cal=$('#g-cal').checked;o.target=num($('#g-target').value);o.unit=$('#g-unit').value.trim();o.count=num($('#g-count').value);if(o.cal){if(!o.target){$('#g-target').focus();toast('Add a target number to use the calendar');return}o.count=Math.max(o.count,(o.log||[]).length)}if(o.done)o.doneAt=d;else o.due=d}
   else{o.when=d;o.year=parse(d).getFullYear()}
   closeG();gSet(id||uuid(),o);
   toast(!goal&&o.year!==gYear?'Saved under '+o.year:'Saved')});
